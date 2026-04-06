@@ -1,0 +1,17 @@
+image: python:3.12
+
+stages:
+  - lint
+
+flake8:
+  stage: lint
+  image: registry.gitlab.com/pipeline-components/flake8:latest
+  script:
+    - pip install -r requirements/ci.txt
+    - flake8 --verbose
+
+black:
+  stage: lint
+  image: registry.gitlab.com/pipeline-components/black:latest
+  script:
+    - black --check .
