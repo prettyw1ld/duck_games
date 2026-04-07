@@ -189,7 +189,11 @@ def waiting(request, game_id: int):
 
 def visit(request, game_id: int):  # ЗАГЛУШКА, ПЕРЕДЕЛАТЬ
     template = "game/visit.html"
-    context = {}
+    context = {
+        "game": game,
+        "players": game.player_set.all(),
+        "categories": game.questioncategory_set.all(),
+    }
     return render(request, template, context)
 
 
