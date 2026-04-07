@@ -17,8 +17,6 @@ SECRET_KEY = env("DJANGO_SECRET_KEY")
 
 DEBUG = env("DJANGO_DEBUG")
 
-# ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
-# print(env("DJANGO_ALLOWED_HOSTS"))
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS").split(",")
 
 
@@ -31,6 +29,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "game.apps.GameConfig",
     "user.apps.UserConfig",
+    "homepage.apps.HomepageConfig",
 ]
 
 MIDDLEWARE = [
@@ -48,7 +47,9 @@ ROOT_URLCONF = "duck_game.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [
+            BASE_DIR / "templates",
+        ],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -74,7 +75,7 @@ DATABASES = {
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": (
-            "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+            "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
         ),
     },
     {
@@ -99,3 +100,7 @@ USE_TZ = True
 
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [
+    BASE_DIR / "static_dev",
+]
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

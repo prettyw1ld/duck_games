@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+
+<h2>Профиль</h2>
+<form method="post">
+    {% csrf_token %}
+    {% include 'includes/form.html' with form=user_form%}
+    {% include 'includes/form.html' with form=profile_form%}
+    <button type="submit" class="btn btn-primary">Изменить</button>
+    {% include 'includes/messages.html' %}
+</form>
+<hr>
+
+<a class="btn btn-danger" href="{% url 'homepage:coffee' %}">Выпить кофе</a>
+<p>
+    Кофе выпито: {{ profile_form.instance.coffee_count }}
+</p>
+{% endblock %}

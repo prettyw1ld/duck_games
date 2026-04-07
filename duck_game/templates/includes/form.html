@@ -1,0 +1,28 @@
+{% for field in form %}
+<div class="mb-3">
+    <div class="row g-3 aling-item-center">
+        <div class="col-auto">
+            {{ field.label_tag }}
+        </div>
+        <div clas="col-auto">
+            {{ field }}
+        </div>
+        <div class="col-auto">
+            {% if field.help_text %}
+            <span class="form-text">
+                {{ field.help_text }}
+            </span>
+            {% endif %}
+        </div>
+        <div class="col-auto">
+            {% if field.errors %}
+            {% for error in field.errors %}
+            <span class="form-text">
+                {{ error }}
+            </span>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endfor %}

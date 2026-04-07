@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Пользователи{% endblock %}
+
+{% block content %}
+<h1>Пользователи</h1>
+<div class="row row-cols-1 row-cols-md-2 g-4">
+    {% for user in users %}
+        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+            {% if user.profile.image %}
+                <img src="{{user.profile.image.url}}">
+            {% else %}
+                Нет картинки :((
+            {% endif %}
+            <h4>{{user.username}}</h4>
+            <p>
+                День Рождения:
+                {% if user.profile.birthday %}
+                    <span>{{user.profile.birthday.month}}.{{user.profile.birthday.day}}</span>
+                {% else %}
+                    <span>N/A</span>
+                {% endif %}
+            </p>
+        <div>
+    {% endfor %}
+</div>
+{% endblock %}
