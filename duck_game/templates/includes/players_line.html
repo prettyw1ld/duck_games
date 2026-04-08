@@ -1,9 +1,9 @@
 <div class="text-center">
     {% for player in players %}
-    <div class="player">
-        <hr>
-        <h2>{{player.user.username}}</h2>
-        <h2 class="text-muted">{{player.result}}</h2>
-    </div>
+        <div class="player">
+            <hr>
+            <h2>{{ player.user.username }}</h2>
+            <h2 class="text-muted">{{ player.result }}</h2>
+        </div>
     {% endfor %}
 </div>

@@ -6,16 +6,16 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
-    replaces = [
-        ("game", "0002_initial"),
-        (
-            "game",
-            "0003_alter_answer_id_alter_game_id_alter_player_id_and_more",
-        ),
-        ("game", "0004_rename_creator_player_user"),
-        ("game", "0005_remove_question_answer_answer_question"),
-        ("game", "0006_game_move_player_question_expires_at_and_more"),
-    ]
+    # replaces = [
+    #     ("game", "0002_initial"),
+    #     (
+    #         "game",
+    #         "0003_alter_answer_id_alter_game_id_alter_player_id_and_more",
+    #     ),
+    #     ("game", "0004_rename_creator_player_user"),
+    #     ("game", "0005_remove_question_answer_answer_question"),
+    #     ("game", "0006_game_move_player_question_expires_at_and_more"),
+    # ]
 
     dependencies = [
         ("game", "0001_initial"),

@@ -4,3 +4,4 @@ flake8-quotes
 flake8-commas
 flake8-return
 flake8-clean-block
+black
