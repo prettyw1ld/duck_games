@@ -65,7 +65,11 @@ class Question(models.Model):
     reward = models.IntegerField("награда", default=0)
     question = models.CharField("вопрос")
     right_answer = models.CharField("правильный ответ")
-    status = models.IntegerField("статус", choices=QuestionStatus, default=QuestionStatus.NOT_ANSWERED)
+    status = models.IntegerField(
+        "статус",
+        choices=QuestionStatus,
+        default=QuestionStatus.NOT_ANSWERED,
+    )
 
 
 class Answer(models.Model):

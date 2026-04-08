@@ -10,9 +10,7 @@ class PlayerAdmin(admin.ModelAdmin):
         game.models.Player.priority.field.name,
     )
 
-    exclude = (
-        game.models.Player.question_expires_at.field.name,
-    )
+    exclude = (game.models.Player.question_expires_at.field.name,)
 
 
 class PlayerInline(admin.StackedInline):
@@ -42,9 +40,7 @@ class GameAdmin(admin.ModelAdmin):
 
     inlines = (PlayerInline, QuestionCategoryInline)
 
-    exclude = (
-        game.models.Game.move.field.name,
-    )
+    exclude = (game.models.Game.move.field.name,)
 
 
 @admin.register(game.models.Question)
@@ -58,8 +54,6 @@ class QuestionAdmin(admin.ModelAdmin):
 
 @admin.register(game.models.QuestionCategory)
 class QuestionCategoryAdmin(admin.ModelAdmin):
-    list_display = (
-        game.models.QuestionCategory.name.field.name,
-    )
+    list_display = (game.models.QuestionCategory.name.field.name,)
 
     inlines = (QuestionInline,)
