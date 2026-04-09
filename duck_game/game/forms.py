@@ -12,9 +12,7 @@ class AnswerForm(forms.ModelForm):
     class Meta:
         model = game.models.Answer
 
-        fields = (
-            game.models.Answer.answer.field.name,
-        )
+        fields = (game.models.Answer.answer.field.name,)
 
         labels = {
             game.models.Answer.answer.field.name: "",

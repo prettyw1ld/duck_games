@@ -29,6 +29,7 @@ class Player(models.Model):
         verbose_name="игра",
         to=Game,
         on_delete=models.CASCADE,
+        related_name="players",
     )
     user = models.ForeignKey(
         verbose_name="организатор",
@@ -61,6 +62,7 @@ class Question(models.Model):
         verbose_name="категория",
         to=QuestionCategory,
         on_delete=models.CASCADE,
+        related_name="questions",
     )
     reward = models.IntegerField("награда", default=0)
     question = models.CharField("вопрос")
@@ -78,10 +80,12 @@ class Answer(models.Model):
         verbose_name="игрок",
         to=Player,
         on_delete=models.CASCADE,
+        related_name="answers",
     )
     question = models.ForeignKey(
         verbose_name="вопрос",
         to=Question,
         on_delete=models.CASCADE,
         null=True,
+        related_name="answers",
     )

@@ -3,7 +3,7 @@
         <div class="player">
             <hr>
             <h2>{{ player.user.username }}</h2>
-            <h2 class="text-muted">{{ player.result }}</h2>
+            <h2 class="text-muted" id="player{{player.pk}}">{{ player.result }}</h2>
         </div>
     {% endfor %}
 </div>

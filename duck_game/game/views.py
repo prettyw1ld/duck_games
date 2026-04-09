@@ -1,10 +1,12 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Prefetch
+from django.http.response import HttpResponseNotFound
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-import game.models
+import game.events
 import game.forms
+import game.models
 
 
 def check_game_ended(cur_game):
@@ -15,19 +17,26 @@ def check_game_ended(cur_game):
 
     if ended:
         cur_game.is_ended = True
+        game.events.end_game(cur_game)
 
 
 def skip_move(player):
-    game.models.Question.objects.filter(
+    question = game.models.Question.objects.get(
         game=player.game,
         status=game.models.QuestionStatus.WAITING,
-    ).update(status=game.models.QuestionStatus.WRONG)
+    )
+    question.status = game.models.QuestionStatus.WRONG
+    question.save()
     player.question_expires_at = None
     player.save()
     players_count = game.models.Player.objects.filter(game=player.game).count()
     player.game.move = (player.game.move % players_count) + 1
     check_game_ended(player.game)
     player.game.save()
+    game.events.question_status(question)
+    game.events.change_move(
+        game.models.Player.objects.get(priority=player.game.move),
+    )
 
 
 @login_required
@@ -50,24 +59,22 @@ def play(request, game_id: int):
 
     if player.question_expires_at and player.question_expires_at < now:
         skip_move(player)
+        messages.info(
+            request,
+            "<span style='color:red;'>Время вышло!</span>",
+        )
         return redirect("game:play", game_id=cur_game.id)
 
-    categories = game.models.QuestionCategory.objects.filter(
-        game=cur_game,
-    ).prefetch_related(
-        Prefetch(
-            "question_set",
-            queryset=game.models.Question.objects.filter(game=cur_game).order_by(
-                "reward",
-            ),
-        ),
+    questions = game.models.Question.objects.filter(game=cur_game).order_by(
+        "catrgory",
+        "reward",
     )
     players = game.models.Player.objects.filter(game=cur_game).order_by("priority")
 
     current_player = players.filter(priority=cur_game.move).first()
 
     context = {
-        "categories": categories,
+        "questions": questions,
         "players": players,
         "status": (
             f"Ходит: {current_player.user.username}"
@@ -102,6 +109,10 @@ def answer(request, questions_id: int):
 
     if player.question_expires_at and player.question_expires_at < now:
         skip_move(player)
+        messages.info(
+            request,
+            "<span style='color:red;'>Время вышло!</span>",
+        )
         return redirect("game:play", game_id=cur_game.id)
 
     if (
@@ -117,6 +128,7 @@ def answer(request, questions_id: int):
         player.question_expires_at = timezone.now() + timezone.timedelta(minutes=1)
         question_obj.save()
         player.save()
+        game.events.question_status(question_obj)
     else:
         return redirect("game:play", game_id=cur_game.id)
 
@@ -132,8 +144,17 @@ def answer(request, questions_id: int):
         if answer_text == question_obj.right_answer.lower():
             question_obj.status = game.models.QuestionStatus.OK
             player.result += question_obj.reward
+            messages.info(
+                request,
+                "Ответ <span style='color:lime;'>верный!</span>"
+                f"<span style='color:gold;'>+{question_obj.reward}</span>",
+            )
         else:
             question_obj.status = game.models.QuestionStatus.WRONG
+            messages.info(
+                request,
+                "Ответ <span style='color:red;'>неверный!</span>",
+            )
 
         player.question_expires_at = None
         player.save()
@@ -143,6 +164,11 @@ def answer(request, questions_id: int):
         cur_game.move = (cur_game.move % players_count) + 1
         check_game_ended(cur_game)
         cur_game.save()
+
+        game.events.answer(
+            form.instance,
+            game.models.Player.objects.get(priority=cur_game.move).user.username,
+        )
 
         return redirect("game:play", game_id=cur_game.id)
 
@@ -167,7 +193,28 @@ def visit(request, game_id: int):  # ЗАГЛУШКА, ПЕРЕДЕЛАТЬ
     return render(request, template, context)
 
 
-def results(request, game_id: int):  # ЗАГЛУШКА, ПЕРЕДЕЛАТЬ
+def results(request, game_id: int):
     template = "game/results.html"
-    context = {}
+    cur_game = get_object_or_404(
+        game.models.Game.objects.all(),
+        pk=game_id,
+        is_ended=True,
+    )
+
+    if not cur_game.is_public:
+        if not request.user:
+            return HttpResponseNotFound()
+
+        user = request.user
+        if user != cur_game.creator:
+            get_object_or_404(
+                game.models.Player.objects.all(),
+                game=cur_game,
+                user=user,
+            )
+
+    players = cur_game.players
+    context = {
+        "players": players,
+    }
     return render(request, template, context)

@@ -26,7 +26,9 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
+    "daphne",
     "django.contrib.staticfiles",
+    "django_eventstream",
     "game.apps.GameConfig",
     "user.apps.UserConfig",
     "homepage.apps.HomepageConfig",
@@ -61,7 +63,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "duck_game.wsgi.application"
+ASGI_APPLICATION = "duck_game.asgi.application"
 
 
 DATABASES = {

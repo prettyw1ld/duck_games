@@ -1,10 +1,16 @@
-from django.urls import path
+from django.urls import include, path
+import django_eventstream
 
 import game.views
 
 app_name = "game"
 
 urlpatterns = [
+    path(
+        "events/<int:game_id>/",
+        include(django_eventstream.urls),
+        {"format-channels": ["game-{game_id}"]},
+    ),
     path("play/<int:game_id>/", game.views.play, name="play"),
     path("answer/<int:questions_id>/", game.views.answer, name="answer"),
     path("visit/<int:game_id>/", game.views.visit, name="visit"),
