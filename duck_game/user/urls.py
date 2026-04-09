@@ -76,4 +76,5 @@ urlpatterns = [
         user.views.signup,
         name="signup",
     ),
+    path("profile/", user.views.profile, name="profile"),
 ]

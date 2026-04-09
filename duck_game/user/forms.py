@@ -1,19 +1,51 @@
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import (
+    UserCreationForm,
+    UserChangeForm,
+)
 
+import django.forms
 import user.models
 
 
-class SignupForm(UserCreationForm):
-    def __init__(self, *args, **kwagrs):
-        super().__init__(*args, **kwagrs)
-        for field in self.visible_fields():
-            field.field.widget.attrs["class"] = "form-control"
+class BootrapFormMixin:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
 
+
+class SignupForm(BootrapFormMixin, UserCreationForm):
     class Meta(UserCreationForm.Meta):
-        verbose_name = "Форма регистрации"
+        verbose_name = "регистрация"
+        model = user.models.User
+        fields = (
+            user.models.User.username.field.name,
+            user.models.User.email.field.name,
+        )
+        labels = {
+            user.models.User.username.field.name: "Укажите имя пользователя",
+            user.models.User.email.field.name: "Укажите email",
+        }
+
+
+class UserChangeForm(BootrapFormMixin, UserChangeForm):
+    class Meta(UserChangeForm.Meta):
         model = user.models.User
         fields = (user.models.User.username.field.name,)
 
-        labels = {
-            user.models.User.username.field.name: "Имя",
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        del self.fields[user.models.User.password.field.name]
+        # я потом сделаю нормальную форму для изменения пароля
+
+
+class UpdateProfileForm(BootrapFormMixin, django.forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    class Meta:
+        model = user.models.Profile
+        fields = (user.models.Profile.image.field.name,)
+        help_texts = {
+            user.models.Profile.image.field.name: "Загрузите аватарку",
         }
