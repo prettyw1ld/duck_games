@@ -4,10 +4,10 @@
 {% block title %}ВОПРОС{% endblock %}
 
 {% block content %}
-<form method="POST" class="text-center">
-    {% csrf_token %}
-    <h2>{{ question.question }}</h2>
-    {% include 'includes/form.html' %}
-    <button type="submit" class="btn btn-primary">Ответить</button>
-</form>
+    <form method="POST" class="text-center">
+        {% csrf_token %}
+        <h2>{{ question.question }}</h2>
+        {% include 'includes/form.html' %}
+        <button type="submit" class="btn btn-primary">Ответить</button>
+    </form>
 {% endblock %}

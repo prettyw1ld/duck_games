@@ -2,7 +2,7 @@
 <div class="overlay" id="overlay" {% if not messages %}hidden{% endif %}>
     <div class="important-message" id="message">
         {% for message in messages %}
-        <h2>{{ message|safe }}</h2>
+            <h2>{{ message|safe }}</h2>
         {% endfor %}
         <button onclick="hide_message()" type="button" class="btn btn-outline-primary">OK</button>
     </div>

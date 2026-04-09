@@ -7,21 +7,25 @@
     <hr>
     {% for player in players.all %}
         <details class="text-center">
-            <summary class=" h2">{{ forloop.counter }}. {{player.user.username}} - <span style="
-                color:
+            <summary class="h2">
+                {{ forloop.counter }}. {{ player.user.username }} - <span
+                    style="color:
                 {% if forloop.counter0 == 0 %}gold
                 {% elif forloop.counter0 == 1 %}silver
                 {% elif forloop.counter0 == 2 %}#CD7F32
-                {% endif %};
-                "> {{player.result}}</span></summary>
+                {% endif %};"
+                >
+                    {{ player.result }}</span>
+            </summary>
             {% for answer in player.answers.all %}
-            <p>{{answer.answer}} 
-            {% if answer.question.status == 3 %}
-                <span style="color:lime;">+{{answer.question.reward}}</span>
-            {% else %}
-                <span style="color:red;">-0</span>
-            {% endif %}
-            </p>
+                <p>
+                    {{ answer.answer }}
+                    {% if answer.question.status == 3 %}
+                        <span style="color: lime">+{{ answer.question.reward }}</span>
+                    {% else %}
+                        <span style="color: red">-0</span>
+                    {% endif %}
+                </p>
             {% endfor %}
         </details>
     {% endfor %}
