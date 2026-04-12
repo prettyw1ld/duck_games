@@ -13,6 +13,8 @@ class Game(models.Model):
     is_ended = models.BooleanField("окончена", default=False)
     is_public = models.BooleanField("публичный", default=False)
     is_cheat = models.BooleanField("читы", default=True)
+    max_players = models.IntegerField("макс игроков", default=4)
+    password = models.CharField("пароль", blank=True, default="1111")
 
 
 class QuestionCategory(models.Model):

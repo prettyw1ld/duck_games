@@ -1,0 +1,31 @@
+{% extends "base.html" %}                                                                                                                                             
+  {% load static %}
+                                                                                                                                                                        
+  {% block title %}Создать игру{% endblock %} 
+                                                                                                                                                                        
+  {% block content %}
+  <div class="row justify-content-center">                                                                                                                              
+      <div class="col-md-8">
+          <h2 class="mb-4">Создать игру</h2>                                                                                                                            
+          <form method="post" id="create-form">
+              {% csrf_token %}            
+                                              
+              {{ form.as_p }}                                                                                                                                           
+   
+              <hr>                                                                                                                                                      
+                  
+              <h4>Вопросы</h4>                                                                                                                                          
+              <div id="questions-container"></div>
+              <button type="button" class="btn btn-secondary mt-2" onclick="addQuestion()">
+                  + Добавить вопрос                                                                                                                                     
+              </button>                   
+                                                                                                                                                                        
+              <hr>                                                                                                                                                      
+              <button type="submit" class="btn btn-success mt-2">Создать игру</button>
+          </form>                                                                                                                                                       
+      </div>                                                                                                                                                            
+  </div>
+                                                                                                                                                                        
+  <script src="{% static 'js/create_game.js' %}"></script>
+  {% endblock %}
+                  

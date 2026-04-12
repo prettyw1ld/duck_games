@@ -222,3 +222,20 @@ def results(request, game_id: int):
         "players": players,
     }
     return render(request, template, context)
+
+
+@login_required
+def create_game(request):
+    template = "game/create_game.html"
+    form = game.forms.CreateGameForm(
+        request.POST or None,
+        initial={"start_time": timezone.now().strftime("%Y-%m-%dT%H:%M")},
+    )
+    if request.method == "POST" and form.is_valid():
+        new_game = form.save(commit=False)
+        new_game.creator = request.user
+        new_game.save()
+        return redirect("game:play", game_id=new_game.id)
+
+    context = {"form": form}
+    return render(request, template, context)

@@ -16,4 +16,5 @@ urlpatterns = [
     path("visit/<int:game_id>/", game.views.visit, name="visit"),
     path("results/<int:game_id>/", game.views.results, name="results"),
     path("waiting/<int:game_id>/", game.views.waiting, name="waiting"),
+    path("create/", game.views.create_game, name="create"),
 ]

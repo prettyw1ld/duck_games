@@ -3,6 +3,26 @@ from django import forms
 import game.models
 
 
+class CreateGameForm(forms.ModelForm):
+    start_time = forms.DateTimeField(
+        widget=forms.DateTimeInput(
+            attrs={"type": "datetime-local"},
+            format="%Y-%m-%dT%H:%M",
+        ),
+        input_formats=["%Y-%m-%dT%H:%M"],
+    )
+
+    class Meta:
+        model = game.models.Game
+        fields = (
+            game.models.Game.start_time.field.name,
+            game.models.Game.is_public.field.name,
+            game.models.Game.is_cheat.field.name,
+            game.models.Game.max_players.field.name,
+            game.models.Game.password.field.name,
+        )
+
+
 class AnswerForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
