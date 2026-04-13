@@ -43,12 +43,9 @@ def skip_move(player):
 def play(request, game_id: int):
     template = "game/player.html"
 
-    cur_game = get_object_or_404(game.models.Game, pk=game_id)
+    cur_game = get_object_or_404(game.models.Game.objects.for_play(), pk=game_id)
 
-    player = get_object_or_404(
-        game.models.Player.objects.all(),
-        user=request.user,
-    )
+    player = game.models.Player.objects.check_current(request.user, cur_game)
 
     now = timezone.now()
     if cur_game.start_time > now:
@@ -65,11 +62,8 @@ def play(request, game_id: int):
         )
         return redirect("game:play", game_id=cur_game.id)
 
-    questions = game.models.Question.objects.filter(game=cur_game).order_by(
-        "catrgory",
-        "reward",
-    )
-    players = game.models.Player.objects.filter(game=cur_game).order_by("priority")
+    questions = cur_game.questions.all()
+    players = cur_game.players.all()
 
     current_player = players.filter(priority=cur_game.move).first()
 
@@ -200,9 +194,8 @@ def visit(request, game_id: int):  # ЗАГЛУШКА, ПЕРЕДЕЛАТЬ
 def results(request, game_id: int):
     template = "game/results.html"
     cur_game = get_object_or_404(
-        game.models.Game.objects.all(),
+        game.models.Game.objects.for_end(),
         pk=game_id,
-        is_ended=True,
     )
 
     if not cur_game.is_public:
@@ -217,7 +210,7 @@ def results(request, game_id: int):
                 user=user,
             )
 
-    players = cur_game.players
+    players = cur_game.players.all()
     context = {
         "players": players,
     }

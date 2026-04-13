@@ -5,7 +5,7 @@
 {% block content %}
     <h1 class="text-center">Результаты</h1>
     <hr>
-    {% for player in players.all %}
+    {% for player in players %}
         <details class="text-center">
             <summary class="h2">
                 {{ forloop.counter }}. {{ player.user.username }} - <span

@@ -1,9 +1,9 @@
 from django.contrib.auth.forms import (
-    UserCreationForm,
     UserChangeForm,
+    UserCreationForm,
 )
-
 import django.forms
+
 import user.models
 
 

@@ -25,12 +25,15 @@ def profile(request):
     user_form = user.forms.UserChangeForm(request.POST or None, instance=request.user)
     profile, _ = user.models.Profile.objects.get_or_create(user=request.user)  # костыль
     profile_form = user.forms.UpdateProfileForm(
-        request.POST or None, request.FILES or None, instance=request.user.profile
+        request.POST or None,
+        request.FILES or None,
+        instance=request.user.profile,
     )
 
     if user_form.is_valid() and request.method == "POST":
         user_form.save()
         profile_form.save()
+
     return render(
         request,
         template,

@@ -1,9 +1,44 @@
 from django.db import models
+from django.shortcuts import get_object_or_404
 
 import user.models
 
 
+class GameManager(models.Manager):
+    def for_play(self):
+        question_prefetch = models.Prefetch(
+            "questions",
+            Question.objects.for_game(),
+        )
+        players_prefetch = models.Prefetch(
+            "players",
+            Player.objects.for_game(),
+        )
+        return (
+            self.only(
+                "start_time",
+                "move",
+                "is_ended",
+                "is_public",
+                "is_cheat",
+            )
+            .prefetch_related(question_prefetch)
+            .prefetch_related(players_prefetch)
+        )
+
+    def for_end(self):
+        players_prefetch = models.Prefetch(
+            "players",
+            Player.objects.for_end(),
+        )
+
+        return self.only(
+            "is_public",
+        ).prefetch_related(players_prefetch)
+
+
 class Game(models.Model):
+    objects = GameManager()
     start_time = models.DateTimeField("время начала")
     creator = models.ForeignKey(
         to=user.models.User,
@@ -26,7 +61,55 @@ class QuestionCategory(models.Model):
     name = models.CharField("название")
 
 
+class PlayerManager(models.Manager):
+    def for_game(self):
+        return (
+            self.only(
+                "game_id",
+                "user__username",
+                "priority",
+                "result",
+            )
+            .select_related(
+                "user",
+            )
+            .order_by(
+                "priority",
+            )
+        )
+
+    def check_current(self, user, game):
+        query = self.only(
+            "question_expires_at",
+        )
+        return get_object_or_404(
+            query,
+            user=user,
+            game=game,
+        )
+
+    def for_end(self):
+        answers_prefetch = models.Prefetch(
+            "answers",
+            Answer.objects.for_end(),
+        )
+        return (
+            self.only(
+                "game_id",
+                "user__username",
+                "result",
+            )
+            .select_related(
+                "user",
+            )
+            .prefetch_related(
+                answers_prefetch,
+            )
+        )
+
+
 class Player(models.Model):
+    objects = PlayerManager()
     game = models.ForeignKey(
         verbose_name="игра",
         to=Game,
@@ -54,11 +137,35 @@ class QuestionStatus(models.IntegerChoices):
     OK = 3, "Верный ответ"
 
 
+class QuestionManger(models.Manager):
+    def for_game(self):
+        return (
+            self.only(
+                "id",
+                "catrgory__name",
+                "game_id",
+                "reward",
+                # "question",
+                # "right_answer",
+                "status",
+            )
+            .order_by(
+                "catrgory",
+                "reward",
+            )
+            .select_related(
+                "catrgory",
+            )
+        )
+
+
 class Question(models.Model):
+    objects = QuestionManger()
     game = models.ForeignKey(
         verbose_name="игра",
         to=Game,
         on_delete=models.CASCADE,
+        related_name="questions",
     )
     catrgory = models.ForeignKey(
         verbose_name="категория",
@@ -76,7 +183,20 @@ class Question(models.Model):
     )
 
 
+class AnswerManager(models.Manager):
+    def for_end(self):
+        return self.only(
+            "player__id",
+            "answer",
+            "question__status",
+            "question__reward",
+        ).select_related(
+            "question",
+        )
+
+
 class Answer(models.Model):
+    objects = AnswerManager()
     answer = models.CharField("ответ")
     player = models.ForeignKey(
         verbose_name="игрок",
