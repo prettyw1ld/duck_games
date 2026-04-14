@@ -1,0 +1,36 @@
+<div class="cell-placer">
+    <div class="cell-board">
+        <h2 class="text-center" id="statusBar">{{ status }}</h2>
+        <hr>
+        <table>
+            <tbody>
+                <tr>
+                {% for q in questions %}
+                    {% ifchanged q.catrgory %}
+                        </tr>
+                        <tr>
+                        <td>
+                            <p class="category-name">{{ q.catrgory.name }}</p>
+                        </td>
+                    {% endifchanged %}
+                        <td>
+                            <a
+                                class="
+                                    {% if q.status == 0 %}cell
+                                    {% elif q.status == 1 %}waiting-cell
+                                    {% elif q.status == 2 %}wrong-cell
+                                    {% elif q.status == 3 %}ok-cell
+                                    {% endif %}
+                                "
+                                {% if q.status != 0 %}
+                                    href="{% url 'game:answer_details' question_id=q.id %}"
+                                {% endif %}
+                                id="cell{{ q.id }}"
+                            >{{ q.reward }}</a>
+                        </td>
+                {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

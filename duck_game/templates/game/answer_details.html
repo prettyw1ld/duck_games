@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Создать игру{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center text-center">
+    <h2>Вопрос: {{question.question}}</h2>
+    <h2>Ответ: {{question.right_answer}}</h2>
+    <h3>Игрок: {{answer.player.user.username}}</h3>
+    <h3>Статус: <span
+            style="color:
+                   {% if question.status == 1 %}
+                   gold
+                   {% elif question.status == 3 %}
+                   lime
+                   {% elif question.status == 2 %}
+                   red
+                   {% endif %}
+                   ;"
+            >
+           {% if question.status == 1 %}
+           Ожидает ответа
+           {% elif question.status == 3 %}
+           Правильный ответ
+           {% elif question.status == 2 %}
+           Неверный ответ
+           {% endif %}
+        </span><h3>
+        <h3>Правильный ответ: {{question.right_answer}}</h3>
+        <a class="btn btn-primary" href="{% url 'game:visit' game_id=question.game.id %}">Назад</a>
+</div>
+
+{% endblock %}

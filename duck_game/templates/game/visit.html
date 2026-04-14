@@ -1,7 +1,25 @@
-{% extends 'base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="{% static 'css/base.css' %}">
+        <script src="{% static 'django_eventstream/eventsource.min.js' %}"></script>
+        <script src="{% static 'django_eventstream/reconnecting-eventsource.js' %}"></script>
+        <title>ИГРА</title>
+    </head>
 
-{% block title %}Игра{% endblock %}
-
-{% block content %}
-    <h1>WIP</h1>
-{% endblock %}
+    <body data-bs-theme="dark">
+        {% include 'includes/header.html' %}
+        <p id="gameId" hidden>{{ game.id }}</p>
+        <main class="pt-5">
+            {% include 'includes/visit_cells.html' %}
+            <hr>
+            {% include 'includes/players_line.html' %}
+        </main>
+        {% include 'includes/big_message.html' %}
+        <script src="{% static 'js/player.js' %}"></script>
+    </body>
+</html>

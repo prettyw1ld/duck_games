@@ -105,8 +105,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+LOGIN_REDIRECT_URL = "/users/profile"
 
-LANGUAGE_CODE = "en-us"
+
+LANGUAGE_CODE = "ru-ru"
 
 TIME_ZONE = "UTC"
 

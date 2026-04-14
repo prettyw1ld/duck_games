@@ -3,12 +3,18 @@
     <div class="container">
         <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
             <h2>DUCK GAMES</h2>
-            <ul class="nav d-flex justify-content-end ms-auto">
+            <ul class="nav d-flex justify-content-start">
                 <li><a class="nav-link px-2 link-light" href="{% url 'homepage:main' %}">Главная</a></li>
+                <li><a class="nav-link px-2 link-light" href="{% url 'game:create' %}">Создать игру</a></li>
+            </ul>
+            <ul class="nav d-flex justify-content-end ms-auto">
+                {% if request.user.is_authenticated %}
+                    <li><a class="nav-link px-2 link-light" href="{% url 'users:profile' %}">Профиль</a></li>
+                    <li class="nav-link px-2" style="color:{% if request.user.profile.raiting > 0 %}lime{% else %}red{% endif %}">{{request.user.profile.raiting}} ~R</li>
+                    <li class="nav-link px-2" style="color:gold;"><strong>{{request.user.profile.balance}}</strong> ~N</li>
+                {% else %}
+                    <li><a class="nav-link px-2 link-light" href="{% url 'users:login' %}">Войти</a></li>
+                {% endif %}
             </ul>
         </div>
-    </div>                                                                                                                                                          
-    <a href="{% url 'game:create' %}" class="btn btn-success">                                                                                                                                                
-        Создать игру                                                                                                                                                                                          
-    </a>         
 </header>

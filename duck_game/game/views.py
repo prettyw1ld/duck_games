@@ -9,6 +9,32 @@ import game.forms
 import game.models
 
 
+def end_game(cur_game):
+    cur_game.is_ended = True
+    game.events.end_game(cur_game)
+
+    players = cur_game.players.select_related("user", "user__profile").only(
+        "result",
+        "user__profile__raiting",
+    )
+
+    total_result = 0
+
+    for p in players:
+        total_result += abs(p.result)
+
+    mean = total_result // players.count()
+
+    for p in players:
+        if p.result < mean:
+            p.user.profile.raiting -= 17
+        else:
+            p.user.profile.raiting += 100 * p.result // total_result
+
+        p.user.profile.balace += 10000 * p.result // total_result
+        p.user.profile.save()
+
+
 def check_game_ended(cur_game):
     ended = not game.models.Question.objects.filter(
         game=cur_game,
@@ -16,8 +42,7 @@ def check_game_ended(cur_game):
     )
 
     if ended:
-        cur_game.is_ended = True
-        game.events.end_game(cur_game)
+        end_game(cur_game)
 
 
 def skip_move(player):
@@ -181,12 +206,22 @@ def waiting(request, game_id: int):
     return render(request, template, context)
 
 
-def visit(request, game_id: int):  # ЗАГЛУШКА, ПЕРЕДЕЛАТЬ
+def visit(request, game_id: int):
     template = "game/visit.html"
+    now = timezone.now()
+    cur_game = get_object_or_404(game.models.Game.objects.visit(), pk=game_id)
+    if cur_game.start_time > now:
+        return redirect("game:waiting", game_id=game_id)
+
+    if cur_game.is_ended:
+        return redirect("game:results", game_id=game_id)
+
+    players = cur_game.players.all()
+    questions = cur_game.questions.all()
     context = {
         "game": game,
-        "players": game.player_set.all(),
-        "categories": game.questioncategory_set.all(),
+        "players": players,
+        "questions": questions,
     }
     return render(request, template, context)
 
@@ -231,4 +266,27 @@ def create_game(request):
         return redirect("game:play", game_id=new_game.id)
 
     context = {"form": form}
+    return render(request, template, context)
+
+
+def answer_details(request, question_id):
+    template = "game/answer_details.html"
+    question = get_object_or_404(
+        game.models.Question,
+        pk=question_id,
+    )
+
+    if not question.game.is_public:
+        return HttpResponseNotFound()
+
+    # if not question.status == game.models.QuestionStatus.NOT_ANSWERED:
+    #     return HttpResponseNotFound()
+
+    answer = question.answers.first()
+
+    context = {
+        "answer": answer,
+        "question": question,
+    }
+
     return render(request, template, context)

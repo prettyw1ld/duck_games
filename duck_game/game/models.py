@@ -36,9 +36,34 @@ class GameManager(models.Manager):
             "is_public",
         ).prefetch_related(players_prefetch)
 
+    def started(self, now):
+        return (
+            self.filter(start_time__lt=now)
+            .filter(
+                is_public=True,
+                is_ended=False,
+            )
+            .only("name", "start_time")
+        )
+
+    def not_started(self, now):
+        return (
+            self.filter(start_time__gt=now)
+            .filter(
+                is_public=True,
+                is_ended=False,
+            )
+            .only("name", "start_time")
+            .order_by("-start_time")
+        )
+
+    def visit(self):
+        return self.for_play().filter(is_public=True)
+
 
 class Game(models.Model):
     objects = GameManager()
+    name = models.CharField("название", default="Без названия")
     start_time = models.DateTimeField("время начала")
     creator = models.ForeignKey(
         to=user.models.User,
