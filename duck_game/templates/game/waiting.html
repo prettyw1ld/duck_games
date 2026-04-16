@@ -1,8 +1,55 @@
 {% extends 'base.html' %}
 
-{% block title %}Ожидание{% endblock %}
+{% block title %}Лобби — {{ game.name }}{% endblock %}
 
 {% block content %}
-    <h1>WIP</h1>
-    <h2>Игра ещё не началась</h2>
+<div class="container mt-4">
+    <h2>{{ game.name }}</h2>
+    <p>Игроки: <span id="player-count">{{ players|length }}</span> / {{ game.max_players }}</p>
+
+    <ul id="player-list" class="list-group mb-3">
+        {% for player in players %}
+            <li class="list-group-item">{{ player.user.username }}</li>
+        {% endfor %}
+    </ul>
+
+    {% if is_creator %}
+        <form method="post" action="{% url 'game:start' game_id=game.id %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">Начать игру</button>
+        </form>
+        <form method="post" action="{% url 'game:leave' game_id=game.id %}" class="d-inline ms-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Покинуть и закрыть игру</button>
+        </form>
+    {% else %}
+        <p class="text-muted">Ждём начала игры...</p>
+    {% endif %}
+</div>
+
+<script>
+    const gameId = {{ game.id }};
+    const es = new EventSource("/game/events/" + gameId + "/");
+
+    es.addEventListener("player_joined", function(e) {
+        const data = JSON.parse(e.data);
+        document.getElementById("player-count").textContent = data.count;
+        const list = document.getElementById("player-list");
+        list.innerHTML = "";
+        data.players.forEach(function(p) {
+            const li = document.createElement("li");
+            li.className = "list-group-item";
+            li.textContent = p.username;
+            list.appendChild(li);
+        });
+    });
+
+    es.addEventListener("game_started", function(e) {
+        window.location.href = "/game/play/" + gameId + "/";
+    });
+
+    es.addEventListener("end_game", function(e) {
+        window.location.href = "/";
+    });
+</script>
 {% endblock %}

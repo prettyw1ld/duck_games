@@ -57,6 +57,36 @@ class GameManager(models.Manager):
             .order_by("-start_time")
         )
 
+    def public_lobby(self):
+        return (
+            self.filter(is_public=True, is_ended=False)
+            .only("name", "max_players")
+            .annotate(players_count=models.Count("players"))
+        )
+
+    def private_lobby(self):
+        return (
+            self.filter(is_public=False, is_ended=False)
+            .only("name", "max_players")
+            .annotate(players_count=models.Count("players"))
+        )
+
+    def for_lobby(self):
+        players_prefetch = models.Prefetch(
+            "players",
+            Player.objects.for_game(),
+        )
+        return (
+            self.only(
+                "name",
+                "max_players",
+                "creator_id",
+                "is_ended",
+                "start_time",
+            )
+            .prefetch_related(players_prefetch)
+        )
+
     def visit(self):
         return self.for_play().filter(is_public=True)
 

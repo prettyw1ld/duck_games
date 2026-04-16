@@ -3,6 +3,13 @@ from django import forms
 import game.models
 
 
+class JoinGameForm(forms.Form):
+    password = forms.CharField(
+        label="Пароль",
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+    )
+
+
 class CreateGameForm(forms.ModelForm):
     start_time = forms.DateTimeField(
         widget=forms.DateTimeInput(
@@ -15,6 +22,7 @@ class CreateGameForm(forms.ModelForm):
     class Meta:
         model = game.models.Game
         fields = (
+            game.models.Game.name.field.name,
             game.models.Game.start_time.field.name,
             game.models.Game.is_public.field.name,
             game.models.Game.is_cheat.field.name,
