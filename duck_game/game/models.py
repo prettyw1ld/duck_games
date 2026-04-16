@@ -76,16 +76,13 @@ class GameManager(models.Manager):
             "players",
             Player.objects.for_game(),
         )
-        return (
-            self.only(
-                "name",
-                "max_players",
-                "creator_id",
-                "is_ended",
-                "start_time",
-            )
-            .prefetch_related(players_prefetch)
-        )
+        return self.only(
+            "name",
+            "max_players",
+            "creator_id",
+            "is_ended",
+            "start_time",
+        ).prefetch_related(players_prefetch)
 
     def visit(self):
         return self.for_play().filter(is_public=True)
