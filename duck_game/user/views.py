@@ -23,7 +23,6 @@ def signup(request):
 def profile(request):
     template = "users/profile.html"
     user_form = user.forms.UserChangeForm(request.POST or None, instance=request.user)
-    profile, _ = user.models.Profile.objects.get_or_create(user=request.user)  # костыль
     profile_form = user.forms.UpdateProfileForm(
         request.POST or None,
         request.FILES or None,
