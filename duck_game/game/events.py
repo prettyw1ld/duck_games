@@ -66,10 +66,7 @@ def player_joined(game, players):
     channel = "game-" + str(game.pk)
     event_type = "player_joined"
     data = {
-        "players": [
-            {"username": p.user.username, "id": p.pk}
-            for p in players
-        ],
+        "players": [{"username": p.user.username, "id": p.pk} for p in players],
         "count": len(players),
     }
     send_event(channel, event_type, data)

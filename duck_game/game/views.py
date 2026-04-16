@@ -31,7 +31,7 @@ def end_game(cur_game):
         else:
             p.user.profile.raiting += 100 * p.result // total_result
 
-        p.user.profile.balace += 10000 * p.result // total_result
+        p.user.profile.balance += 1000 * p.result // total_result
         p.user.profile.save()
 
 
@@ -90,7 +90,7 @@ def play(request, game_id: int):
     questions = cur_game.questions.all()
     players = cur_game.players.all()
 
-    current_player = players.filter(priority=cur_game.move).first()
+    current_player = game.models.Player.objects.current_move(cur_game)
 
     context = {
         "questions": questions,
@@ -114,10 +114,9 @@ def answer(request, questions_id: int):
     cur_game = question_obj.game
 
     try:
-        player = game.models.Player.objects.get(
-            game=cur_game,
-            user=request.user,
-            priority=cur_game.move,
+        player = game.models.Player.objects.check_is_current(
+            cur_game,
+            request.user,
         )
     except game.models.Player.DoesNotExist:
         return redirect("game:play", game_id=cur_game.id)
@@ -186,7 +185,10 @@ def answer(request, questions_id: int):
 
         game.events.answer(
             form.instance,
-            game.models.Player.objects.get(priority=cur_game.move).user.username,
+            game.models.Player.objects.get(
+                priority=cur_game.move,
+                game=cur_game,
+            ).user.username,
         )
 
         return redirect("game:play", game_id=cur_game.id)
@@ -329,8 +331,15 @@ def visit(request, game_id: int):
 
     players = cur_game.players.all()
     questions = cur_game.questions.all()
+
+    current_player = game.models.Player.objects.current_move(cur_game)
     context = {
-        "game": game,
+        "status": (
+            f"Ходит: {current_player.user.username}"
+            if current_player
+            else "Игра завершена"
+        ),
+        "game": cur_game,
         "players": players,
         "questions": questions,
     }

@@ -76,16 +76,13 @@ class GameManager(models.Manager):
             "players",
             Player.objects.for_game(),
         )
-        return (
-            self.only(
-                "name",
-                "max_players",
-                "creator_id",
-                "is_ended",
-                "start_time",
-            )
-            .prefetch_related(players_prefetch)
-        )
+        return self.only(
+            "name",
+            "max_players",
+            "creator_id",
+            "is_ended",
+            "start_time",
+        ).prefetch_related(players_prefetch)
 
     def visit(self):
         return self.for_play().filter(is_public=True)
@@ -161,6 +158,19 @@ class PlayerManager(models.Manager):
                 answers_prefetch,
             )
         )
+
+    def current_move(self, cur_game):
+        return self.filter(
+            game=cur_game,
+            priority=cur_game.move,
+        ).get()
+
+    def check_is_current(self, cur_game, user):
+        return self.filter(
+            game=cur_game,
+            priority=cur_game.move,
+            user=user,
+        ).get()
 
 
 class Player(models.Model):

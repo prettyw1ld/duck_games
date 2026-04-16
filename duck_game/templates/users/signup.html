@@ -10,5 +10,7 @@
         {% include 'includes/form.html' with form=form %}
         <button type="submit" class="btn btn-primary">Зарегестрироваться</button>
         {% include 'includes/messages.html' %}
+        <br>
+        <a href="{% url 'users:login' %}">Войти</a>
     </form>
 {% endblock %}

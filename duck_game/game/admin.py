@@ -31,6 +31,7 @@ class QuestionInline(admin.StackedInline):
 @admin.register(game.models.Game)
 class GameAdmin(admin.ModelAdmin):
     list_display = (
+        game.models.Game.name.field.name,
         game.models.Game.start_time.field.name,
         game.models.Game.creator.field.name,
         game.models.Game.is_ended.field.name,
@@ -39,8 +40,6 @@ class GameAdmin(admin.ModelAdmin):
     )
 
     inlines = (PlayerInline, QuestionCategoryInline)
-
-    exclude = (game.models.Game.move.field.name,)
 
 
 @admin.register(game.models.Question)
