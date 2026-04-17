@@ -56,3 +56,28 @@ class QuestionCategoryAdmin(admin.ModelAdmin):
     list_display = (game.models.QuestionCategory.name.field.name,)
 
     inlines = (QuestionInline,)
+
+
+class PackQuestionInline(admin.TabularInline):
+    model = game.models.PackQuestion
+    extra = 1
+
+
+class PackCategoryInline(admin.StackedInline):
+    model = game.models.PackCategory
+    extra = 1
+
+
+@admin.register(game.models.Pack)
+class PackAdmin(admin.ModelAdmin):
+    list_display = (game.models.Pack.name.field.name,)
+    inlines = (PackCategoryInline,)
+
+
+@admin.register(game.models.PackCategory)
+class PackCategoryAdmin(admin.ModelAdmin):
+    list_display = (
+        game.models.PackCategory.name.field.name,
+        game.models.PackCategory.pack.field.name,
+    )
+    inlines = (PackQuestionInline,)

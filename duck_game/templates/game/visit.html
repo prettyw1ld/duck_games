@@ -8,18 +8,94 @@
         <link rel="stylesheet" href="{% static 'css/base.css' %}">
         <script src="{% static 'django_eventstream/eventsource.min.js' %}"></script>
         <script src="{% static 'django_eventstream/reconnecting-eventsource.js' %}"></script>
-        <title>ИГРА</title>
+        <title>{{ game.name }}</title>
     </head>
 
     <body data-bs-theme="dark">
         {% include 'includes/header.html' %}
         <p id="gameId" hidden>{{ game.id }}</p>
+
         <main class="pt-5">
-            {% include 'includes/visit_cells.html' %}
-            <hr>
-            {% include 'includes/players_line.html' %}
+            {% if is_lobby %}
+                {# ======= ЛОББИ ======= #}
+                <div class="container">
+                    <h2>{{ game.name }}</h2>
+                    <p>Игроки: <span id="player-count">{{ players|length }}</span> / {{ game.max_players }}</p>
+
+                    <ul id="player-list" class="list-group mb-3">
+                        {% for player in players %}
+                            <li class="list-group-item">{{ player.user.username }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if is_creator %}
+                        <form method="post" action="{% url 'game:start' game_id=game.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">Начать игру</button>
+                        </form>
+                        <form method="post" action="{% url 'game:leave' game_id=game.id %}" class="d-inline ms-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Покинуть и закрыть</button>
+                        </form>
+                    {% else %}
+                        <p class="text-muted">Ждём начала игры...</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                {# ======= АКТИВНАЯ ИГРА ======= #}
+                {% include 'includes/visit_cells.html' %}
+                <hr>
+                {% include 'includes/players_line.html' %}
+            {% endif %}
         </main>
+
         {% include 'includes/big_message.html' %}
-        <script src="{% static 'js/player.js' %}"></script>
+
+        <script>
+            const gameId = {{ game.id }};
+            const es = new ReconnectingEventSource("/game/events/" + gameId + "/");
+
+            {% if is_lobby %}
+            es.addEventListener("player_joined", function(e) {
+                const data = JSON.parse(e.data);
+                document.getElementById("player-count").textContent = data.count;
+                const list = document.getElementById("player-list");
+                list.innerHTML = "";
+                data.players.forEach(function(p) {
+                    const li = document.createElement("li");
+                    li.className = "list-group-item";
+                    li.textContent = p.username;
+                    list.appendChild(li);
+                });
+            });
+
+            es.addEventListener("game_started", function(e) {
+                window.location.reload();
+            });
+
+            es.addEventListener("end_game", function(e) {
+                window.location.href = "/";
+            });
+            {% else %}
+            es.addEventListener("answer", (event) => {
+                const data = JSON.parse(event.data);
+                const q_tag = document.getElementById("cell" + data.question);
+                q_tag.className = ["cell","waiting-cell","wrong-cell","ok-cell"][data.status];
+                document.getElementById("statusBar").innerHTML = "Ходит: " + data.move_update.player_name;
+                const p_tag = document.getElementById("player" + data.result_update.player);
+                if (p_tag) p_tag.innerHTML = data.result_update.new_result;
+            });
+
+            es.addEventListener("question_status", (event) => {
+                const data = JSON.parse(event.data);
+                const q_tag = document.getElementById("cell" + data.question);
+                q_tag.className = ["cell","waiting-cell","wrong-cell","ok-cell"][data.status];
+            });
+
+            es.addEventListener("end_game", (event) => {
+                window.location.href = "/game/results/" + gameId + "/";
+            });
+            {% endif %}
+        </script>
     </body>
 </html>

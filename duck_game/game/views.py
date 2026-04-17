@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from django.http.response import HttpResponseNotFound
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -60,7 +61,7 @@ def skip_move(player):
     player.game.save()
     game.events.question_status(question)
     game.events.change_move(
-        game.models.Player.objects.get(priority=player.game.move),
+        game.models.Player.objects.get(game=player.game, priority=player.game.move),
     )
 
 
@@ -72,12 +73,13 @@ def play(request, game_id: int):
 
     player = game.models.Player.objects.check_current(request.user, cur_game)
 
-    now = timezone.now()
-    if cur_game.start_time > now:
+    if not cur_game.is_started:
         return redirect("game:waiting", game_id=cur_game.id)
 
     if cur_game.is_ended:
         return redirect("game:results", game_id=cur_game.id)
+
+    now = timezone.now()
 
     if player.question_expires_at and player.question_expires_at < now:
         skip_move(player)
@@ -92,8 +94,29 @@ def play(request, game_id: int):
 
     current_player = game.models.Player.objects.current_move(cur_game)
 
+    categories = {}
+    for q in questions:
+        cat = q.catrgory
+        if cat.pk not in categories:
+            categories[cat.pk] = {"name": cat.name, "questions": []}
+
+        categories[cat.pk]["questions"].append(q)
+
+    categories_list = list(categories.values())
+
+    max_q = max((len(c["questions"]) for c in categories_list), default=0)
+    question_rows = [
+        [
+            cat["questions"][i] if i < len(cat["questions"]) else None
+            for cat in categories_list
+        ]
+        for i in range(max_q)
+    ]
+
     context = {
         "questions": questions,
+        "categories_list": categories_list,
+        "question_rows": question_rows,
         "players": players,
         "status": (
             f"Ходит: {current_player.user.username}"
@@ -186,8 +209,8 @@ def answer(request, questions_id: int):
         game.events.answer(
             form.instance,
             game.models.Player.objects.get(
-                priority=cur_game.move,
                 game=cur_game,
+                priority=cur_game.move,
             ).user.username,
         )
 
@@ -294,6 +317,8 @@ def start_game(request, game_id: int):
     if cur_game.is_ended:
         return redirect("game:results", game_id=game_id)
 
+    cur_game.is_started = True
+    cur_game.save(update_fields=["is_started"])
     game.events.game_started(cur_game)
     return redirect("game:visit", game_id=game_id)
 
@@ -319,29 +344,56 @@ def leave_lobby(request, game_id: int):
     return redirect("homepage:main")
 
 
+@login_required
 def visit(request, game_id: int):
     template = "game/visit.html"
-    now = timezone.now()
-    cur_game = get_object_or_404(game.models.Game.objects.visit(), pk=game_id)
-    if cur_game.start_time > now:
-        return redirect("game:waiting", game_id=game_id)
+    cur_game = get_object_or_404(game.models.Game.objects.for_visit(), pk=game_id)
+
+    is_creator = cur_game.creator_id == request.user.pk
+
+    if not cur_game.is_public:
+        if not (is_creator or request.user.is_staff):
+            return HttpResponseNotFound()
 
     if cur_game.is_ended:
         return redirect("game:results", game_id=game_id)
 
     players = cur_game.players.all()
     questions = cur_game.questions.all()
+    is_lobby = not cur_game.is_started
 
-    current_player = game.models.Player.objects.current_move(cur_game)
+    categories = {}
+    for q in questions:
+        cat = q.catrgory
+        if cat.pk not in categories:
+            categories[cat.pk] = {"name": cat.name, "questions": []}
+
+        categories[cat.pk]["questions"].append(q)
+
+    categories_list = list(categories.values())
+
+    max_q = max((len(c["questions"]) for c in categories_list), default=0)
+    question_rows = [
+        [
+            cat["questions"][i] if i < len(cat["questions"]) else None
+            for cat in categories_list
+        ]
+        for i in range(max_q)
+    ]
+
+    current_player = (
+        players.filter(priority=cur_game.move).first() if not is_lobby else None
+    )
+
     context = {
-        "status": (
-            f"Ходит: {current_player.user.username}"
-            if current_player
-            else "Игра завершена"
-        ),
         "game": cur_game,
         "players": players,
         "questions": questions,
+        "categories_list": categories_list,
+        "question_rows": question_rows,
+        "is_lobby": is_lobby,
+        "is_creator": is_creator,
+        "status": (f"Ходит: {current_player.user.username}" if current_player else ""),
     }
     return render(request, template, context)
 
@@ -415,10 +467,33 @@ def create_game(request):
             )
             i += 1
 
-        return redirect("game:waiting", game_id=new_game.id)
+        return redirect("game:visit", game_id=new_game.id)
 
-    context = {"form": form}
+    packs = game.models.Pack.objects.prefetch_related(
+        "categories__questions",
+    ).all()
+    context = {"form": form, "packs": packs}
     return render(request, template, context)
+
+
+def pack_data(request, pack_id):
+    pack = get_object_or_404(
+        game.models.Pack.objects.prefetch_related("categories__questions"),
+        pk=pack_id,
+    )
+    data = []
+    for category in pack.categories.all():
+        for q in category.questions.all():
+            data.append(
+                {
+                    "category": category.name,
+                    "question": q.question,
+                    "answer": q.right_answer,
+                    "reward": q.reward,
+                },
+            )
+
+    return JsonResponse({"questions": data})
 
 
 def answer_details(request, question_id):
@@ -430,9 +505,6 @@ def answer_details(request, question_id):
 
     if not question.game.is_public:
         return HttpResponseNotFound()
-
-    # if not question.status == game.models.QuestionStatus.NOT_ANSWERED:
-    #     return HttpResponseNotFound()
 
     answer = question.answers.first()
 

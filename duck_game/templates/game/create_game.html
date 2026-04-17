@@ -14,10 +14,25 @@
    
               <hr>                                                                                                                                                      
                   
-              <h4>Вопросы</h4>                                                                                                                                          
+              <h4>Вопросы</h4>
+
+              {% if packs %}
+              <div class="mb-3">
+                  <label class="form-label">Загрузить готовый пак</label>
+                  <select id="pack-select" class="form-select">
+                      <option value="">— выбрать пак —</option>
+                      {% for pack in packs %}
+                          <option value="{% url 'game:pack_data' pack_id=pack.id %}">{{ pack.name }}</option>
+                      {% endfor %}
+                  </select>
+                  <button type="button" class="btn btn-outline-secondary mt-2" onclick="loadPack()">Загрузить</button>
+                  <span id="pack-status" class="ms-2 text-muted small"></span>
+              </div>
+              {% endif %}
+
               <div id="questions-container"></div>
               <button type="button" class="btn btn-secondary mt-2" onclick="addQuestion()">
-                  + Добавить вопрос                                                                                                                                     
+                  + Добавить вопрос
               </button>                   
                                                                                                                                                                         
               <hr>                                                                                                                                                      

@@ -18,6 +18,7 @@ class GameManager(models.Manager):
             self.only(
                 "start_time",
                 "move",
+                "is_started",
                 "is_ended",
                 "is_public",
                 "is_cheat",
@@ -36,37 +37,21 @@ class GameManager(models.Manager):
             "is_public",
         ).prefetch_related(players_prefetch)
 
-    def started(self, now):
-        return (
-            self.filter(start_time__lt=now)
-            .filter(
-                is_public=True,
-                is_ended=False,
-            )
-            .only("name", "start_time")
-        )
-
-    def not_started(self, now):
-        return (
-            self.filter(start_time__gt=now)
-            .filter(
-                is_public=True,
-                is_ended=False,
-            )
-            .only("name", "start_time")
-            .order_by("-start_time")
+    def started(self):
+        return self.filter(is_started=True, is_public=True, is_ended=False).only(
+            "name", "start_time",
         )
 
     def public_lobby(self):
         return (
-            self.filter(is_public=True, is_ended=False)
+            self.filter(is_public=True, is_started=False, is_ended=False)
             .only("name", "max_players")
             .annotate(players_count=models.Count("players"))
         )
 
     def private_lobby(self):
         return (
-            self.filter(is_public=False, is_ended=False)
+            self.filter(is_public=False, is_started=False, is_ended=False)
             .only("name", "max_players")
             .annotate(players_count=models.Count("players"))
         )
@@ -81,8 +66,34 @@ class GameManager(models.Manager):
             "max_players",
             "creator_id",
             "is_ended",
+            "is_public",
+            "password",
             "start_time",
         ).prefetch_related(players_prefetch)
+
+    def for_visit(self):
+        question_prefetch = models.Prefetch(
+            "players",
+            Player.objects.for_game(),
+        )
+        players_prefetch = models.Prefetch(
+            "questions",
+            Question.objects.for_game(),
+        )
+        return (
+            self.only(
+                "name",
+                "max_players",
+                "creator_id",
+                "is_started",
+                "is_ended",
+                "is_public",
+                "start_time",
+                "move",
+            )
+            .prefetch_related(question_prefetch)
+            .prefetch_related(players_prefetch)
+        )
 
     def visit(self):
         return self.for_play().filter(is_public=True)
@@ -97,6 +108,7 @@ class Game(models.Model):
         on_delete=models.CASCADE,
     )
     move = models.IntegerField("ход", default=1)
+    is_started = models.BooleanField("начата", default=False)
     is_ended = models.BooleanField("окончена", default=False)
     is_public = models.BooleanField("публичный", default=False)
     is_cheat = models.BooleanField("читы", default=True)
@@ -276,3 +288,48 @@ class Answer(models.Model):
         null=True,
         related_name="answers",
     )
+
+
+class Pack(models.Model):
+    name = models.CharField("название")
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = "пак"
+        verbose_name_plural = "паки"
+
+
+class PackCategory(models.Model):
+    pack = models.ForeignKey(
+        verbose_name="пак",
+        to=Pack,
+        on_delete=models.CASCADE,
+        related_name="categories",
+    )
+    name = models.CharField("название")
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = "категория пака"
+        verbose_name_plural = "категории пака"
+
+
+class PackQuestion(models.Model):
+    category = models.ForeignKey(
+        verbose_name="категория",
+        to=PackCategory,
+        on_delete=models.CASCADE,
+        related_name="questions",
+    )
+    question = models.CharField("вопрос")
+    right_answer = models.CharField("правильный ответ")
+    reward = models.IntegerField("награда", default=100)
+
+    class Meta:
+        verbose_name = "вопрос пака"
+        verbose_name_plural = "вопросы пака"
+        ordering = ["category", "reward"]
