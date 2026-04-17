@@ -7,43 +7,118 @@
     <div class="row g-4">
         <div class="col-xl-4 col-lg-4 col-md-12">
             <h2>Идут прямо сейчас</h2>
-            {% for game in started %}
-                <div><a href="{% url 'game:visit' game_id=game.id %}">{{ game.name }}</a> — {{ game.start_time }}</div>
-            {% empty %}
+            {% if not started %}
                 <p class="text-muted">Нет активных игр</p>
-            {% endfor %}
+            {% else %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Время начала</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for game in started %}
+                        <tr>
+                            <td><a href="{% url 'game:visit' game_id=game.id %}">{{ game.name }}</a></td>
+                            <td>{{ game.start_time }}</td>
+                        <tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
         </div>
 
         <div class="col-xl-4 col-lg-4 col-md-12">
             <h2>Публичные — набор</h2>
-            {% for game in public_lobby %}
-                <div><a href="{% url 'game:join' game_id=game.id %}">{{ game.name }}</a> — {{ game.players_count }} / {{ game.max_players }}</div>
-            {% empty %}
-                <p class="text-muted">Нет игр</p>
-            {% endfor %}
+            {% if not public_lobby %}
+                <p class="text-muted">Нет активных игр</p>
+            {% else %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Игроки</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for game in public_lobby %}
+                        <tr>
+                            <td><a href="{% url 'game:visit' game_id=game.id %}">{{ game.name }}</a></td>
+                            <td>{{ game.players_count }} / {{ game.max_players }}</td>
+                        <tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
         </div>
 
         <div class="col-xl-4 col-lg-4 col-md-12">
             <h2>Частные — набор</h2>
-            {% for game in private_lobby %}
-                <div><a href="{% url 'game:join' game_id=game.id %}">{{ game.name }}</a> — {{ game.players_count }} / {{ game.max_players }}</div>
-            {% empty %}
-                <p class="text-muted">Нет игр</p>
-            {% endfor %}
+            {% if not private_lobby %}
+                <p class="text-muted">Нет приватных игр</p>
+            {% else %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Игроки</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for game in private_lobby %}
+                        <tr>
+                            <td><a href="{% url 'game:visit' game_id=game.id %}">{{ game.name }}</a></td>
+                            <td>{{ game.players_count }} / {{ game.max_players }}</td>
+                        <tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
         </div>
 
         <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6">
             <h2>Топ игроков</h2>
-            {% for p in best_players %}
-            <div>{{p.user.username}} - {{p.raiting}}</div>
-            {% endfor %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Игрок</th>
+                        <th>Рейтинг</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in best_players %}
+                    <tr>
+                        <td>{{forloop.counter}}</td>
+                        <td>{{p.user.username}}</td>
+                        <td>{{p.raiting}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
 
         <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6">
             <h2>Топ богатых</h2>
-            {% for p in best_players %}
-            <div>{{p.user.username}} - {{p.balance}}</div>
-            {% endfor %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Игрок</th>
+                        <th>Баланс</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in most_rich %}
+                    <tr>
+                        <td>{{forloop.counter}}</td>
+                        <td>{{p.user.username}}</td>
+                        <td>{{p.balance}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 

@@ -3,29 +3,31 @@
         <h2 class="text-center" id="statusBar">{{ status }}</h2>
         <hr>
         <table>
-            <thead>
-                <tr>
-                    {% for cat in categories_list %}
-                        <th class="text-center category-name">{{ cat.name }}</th>
-                    {% endfor %}
-                </tr>
-            </thead>
             <tbody>
-                {% for row in question_rows %}
-                    <tr>
-                        {% for q in row %}
-                            <td>
-                                {% if q %}
-                                    <a
-                                        class="{% if q.status == 0 %}cell{% elif q.status == 1 %}waiting-cell{% elif q.status == 2 %}wrong-cell{% elif q.status == 3 %}ok-cell{% endif %}"
-                                        href="{% url 'game:answer' questions_id=q.id %}"
-                                        id="cell{{ q.id }}"
-                                    >{{ q.reward }}</a>
-                                {% endif %}
-                            </td>
-                        {% endfor %}
-                    </tr>
+                <tr>
+                {% for q in questions %}
+                    {% ifchanged q.catrgory %}
+                        </tr>
+                        <tr>
+                        <td>
+                            <p class="category-name">{{ q.catrgory.name }}</p>
+                        </td>
+                    {% endifchanged %}
+                        <td>
+                            <a
+                                class="
+                                    {% if q.status == 0 %}cell
+                                    {% elif q.status == 1 %}waiting-cell
+                                    {% elif q.status == 2 %}wrong-cell
+                                    {% elif q.status == 3 %}ok-cell
+                                    {% endif %}
+                                "
+                                href="{% url 'game:answer' questions_id=q.id %}"
+                                id="cell{{ q.id }}"
+                            >{{ q.reward }}</a>
+                        </td>
                 {% endfor %}
+                </tr>
             </tbody>
         </table>
     </div>

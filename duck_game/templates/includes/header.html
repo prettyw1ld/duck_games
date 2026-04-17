@@ -9,7 +9,7 @@
             </ul>
             <ul class="nav d-flex justify-content-end ms-auto">
                 {% if request.user.is_authenticated %}
-                    <li><a class="nav-link px-2 link-light" href="{% url 'users:profile' %}">Профиль</a></li>
+                    <li><a class="nav-link px-2 link-light" href="{% url 'users:profile' %}">{{request.user.username}}</a></li>
                     <li class="nav-link px-2" style="color:{% if request.user.profile.raiting > 0 %}lime{% else %}red{% endif %}">{{request.user.profile.raiting}} ~R</li>
                     <li class="nav-link px-2" style="color:gold;"><strong>{{request.user.profile.balance}}</strong> ~N</li>
                 {% else %}

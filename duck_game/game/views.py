@@ -334,6 +334,16 @@ def leave_lobby(request, game_id: int):
     )
 
     if cur_game.creator_id != request.user.pk:
+        try:
+            player = game.models.Player.objects.check_current(request.user, cur_game)
+            player.delete()
+            updated_players = list(
+                game.models.Player.objects.for_game().filter(game=cur_game),
+            )
+            game.events.player_joined(cur_game, updated_players)
+        except game.models.Player.DoesNotExist:
+            pass
+
         return redirect("game:waiting", game_id=game_id)
 
     if not cur_game.is_ended:
@@ -351,6 +361,9 @@ def visit(request, game_id: int):
 
     is_creator = cur_game.creator_id == request.user.pk
 
+    if not cur_game.is_started:
+        return redirect("game:waiting", game_id=game_id)
+
     if not cur_game.is_public:
         if not (is_creator or request.user.is_staff):
             return HttpResponseNotFound()
@@ -360,38 +373,16 @@ def visit(request, game_id: int):
 
     players = cur_game.players.all()
     questions = cur_game.questions.all()
-    is_lobby = not cur_game.is_started
 
-    categories = {}
-    for q in questions:
-        cat = q.catrgory
-        if cat.pk not in categories:
-            categories[cat.pk] = {"name": cat.name, "questions": []}
+    if not cur_game.is_started:
+        return redirect("game:waiting", game_id=game_id)
 
-        categories[cat.pk]["questions"].append(q)
-
-    categories_list = list(categories.values())
-
-    max_q = max((len(c["questions"]) for c in categories_list), default=0)
-    question_rows = [
-        [
-            cat["questions"][i] if i < len(cat["questions"]) else None
-            for cat in categories_list
-        ]
-        for i in range(max_q)
-    ]
-
-    current_player = (
-        players.filter(priority=cur_game.move).first() if not is_lobby else None
-    )
+    current_player = players.filter(priority=cur_game.move).first()
 
     context = {
         "game": cur_game,
         "players": players,
         "questions": questions,
-        "categories_list": categories_list,
-        "question_rows": question_rows,
-        "is_lobby": is_lobby,
         "is_creator": is_creator,
         "status": (f"Ходит: {current_player.user.username}" if current_player else ""),
     }
@@ -505,6 +496,9 @@ def answer_details(request, question_id):
 
     if not question.game.is_public:
         return HttpResponseNotFound()
+
+    if question.status == game.models.QuestionStatus.NOT_ANSWERED:
+        return redirect("game:visit", game_id=question.game.id)
 
     answer = question.answers.first()
 

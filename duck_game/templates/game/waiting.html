@@ -23,7 +23,11 @@
             <button type="submit" class="btn btn-danger">Покинуть и закрыть игру</button>
         </form>
     {% else %}
-        <p class="text-muted">Ждём начала игры...</p>
+        <form method="post" action="{% url 'game:leave' game_id=game.id %}" class="d-inline ms-2">
+            {% csrf_token %}
+            <p class="text-muted">Ждём начала игры...</p>
+            <button type="submit" class="btn btn-danger">Покинуть</button>
+        </form>
     {% endif %}
 </div>
 
