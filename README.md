@@ -18,6 +18,7 @@
 
 ```bash
 git clone https://gitlab.crja72.ru/django/2026/spring/course/projects/team-1.git
+cd team-1
 ```
 
 ### 2. Создать и активировать виртуальное окружение
