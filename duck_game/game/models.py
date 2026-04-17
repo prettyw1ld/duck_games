@@ -39,7 +39,8 @@ class GameManager(models.Manager):
 
     def started(self):
         return self.filter(is_started=True, is_public=True, is_ended=False).only(
-            "name", "start_time",
+            "name",
+            "start_time",
         )
 
     def public_lobby(self):
