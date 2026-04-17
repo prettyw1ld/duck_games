@@ -17,8 +17,7 @@
 ### 1. Клонировать репозиторий
 
 ```bash
-git clone <url>
-cd team-1
+git clone https://gitlab.crja72.ru/django/2026/spring/course/projects/team-1.git
 ```
 
 ### 2. Создать и активировать виртуальное окружение
@@ -67,13 +66,7 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-### 7. Собрать статику (для продакшена)
-
-```bash
-python manage.py collectstatic
-```
-
-### 8. Запустить сервер
+### 7. Запустить сервер
 
 ```bash
 python manage.py runserver
@@ -145,4 +138,4 @@ python manage.py runserver
 Зайти в `/admin/` под суперпользователем. Доступно:
 - Управление пользователями и профилями
 - Создание паков вопросов с категориями
-- Просмотр и редактирование игр, вопросов, ответов
+- Просмотр и редактирование вопросов, ответов
