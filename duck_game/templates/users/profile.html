@@ -11,16 +11,21 @@
         {% include 'includes/form.html' with form=profile_form %}
         {% if user.profile.image %}
             <img
-                src="{{ user.profile.image.url }}"
+                src="/{{user.profile.get_avatar}}"
                 class="rounded mb-3"
-                width="500"
-                height="500"
+                width="300"
+                height="300"
             >
         {% else %}
             <p>Фото не загружено</p>
         {% endif %}
+        <br>
         <button type="submit" class="btn btn-primary">Изменить</button>
         {% include 'includes/messages.html' %}
     </form>
     <hr>
+    <form method="post" action="{% url 'users:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Выйти</button>
+    </form>
 {% endblock %}

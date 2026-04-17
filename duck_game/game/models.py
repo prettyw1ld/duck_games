@@ -116,6 +116,10 @@ class Game(models.Model):
     max_players = models.IntegerField("макс игроков", default=4)
     password = models.CharField("пароль", blank=True, default="1111")
 
+    class Meta:
+        verbose_name = "игра"
+        verbose_name_plural = "игры"
+
 
 class QuestionCategory(models.Model):
     game = models.ForeignKey(
@@ -125,6 +129,10 @@ class QuestionCategory(models.Model):
     )
     name = models.CharField("название")
 
+    class Meta:
+        verbose_name = "категория вопросов"
+        verbose_name_plural = "категории вопросов"
+
 
 class PlayerManager(models.Manager):
     def for_game(self):
@@ -132,11 +140,13 @@ class PlayerManager(models.Manager):
             self.only(
                 "game_id",
                 "user__username",
+                "user__profile__image",
                 "priority",
                 "result",
             )
             .select_related(
                 "user",
+                "user__profile",
             )
             .order_by(
                 "priority",
@@ -207,6 +217,10 @@ class Player(models.Model):
         blank=True,
     )
 
+    class Meta:
+        verbose_name = "игрок"
+        verbose_name_plural = "игроки"
+
 
 class QuestionStatus(models.IntegerChoices):
     NOT_ANSWERED = 0, "Не отвечен"
@@ -260,6 +274,10 @@ class Question(models.Model):
         default=QuestionStatus.NOT_ANSWERED,
     )
 
+    class Meta:
+        verbose_name = "вопрос"
+        verbose_name_plural = "вопросы"
+
 
 class AnswerManager(models.Manager):
     def for_end(self):
@@ -289,6 +307,10 @@ class Answer(models.Model):
         null=True,
         related_name="answers",
     )
+
+    class Meta:
+        verbose_name = "ответ"
+        verbose_name_plural = "ответы"
 
 
 class Pack(models.Model):

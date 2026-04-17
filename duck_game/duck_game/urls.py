@@ -20,6 +20,11 @@ if settings.DEBUG:
     urlpatterns += debug_toolbar_urls()
 
 urlpatterns += static(
+    settings.CACHE_URL,
+    document_root=settings.CACHE_ROOT,
+)
+
+urlpatterns += static(
     settings.MEDIA_URL,
     document_root=settings.MEDIA_ROOT,
 )

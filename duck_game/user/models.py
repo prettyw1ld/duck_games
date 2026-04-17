@@ -1,5 +1,6 @@
 import django.contrib.auth.models
 from django.db import models
+from sorl import thumbnail
 
 
 class User(django.contrib.auth.models.User):
@@ -50,3 +51,14 @@ class Profile(models.Model):
         "баланс",
         default=0,
     )
+
+    def get_avatar(self):
+        if not self.image:
+            return ""
+
+        return thumbnail.get_thumbnail(
+            self.image,
+            "300x300",
+            crop="center",
+            quality=51,
+        )

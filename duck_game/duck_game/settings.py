@@ -29,6 +29,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "daphne",
+    "sorl.thumbnail",
+    "django_cleanup.apps.CleanupConfig",
     "django.contrib.staticfiles",
     "django_eventstream",
     "game.apps.GameConfig",
@@ -119,6 +121,9 @@ USE_TZ = True
 
 MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_URL = "/media/"
+
+CACHE_ROOT = MEDIA_ROOT / "cache"
+CACHE_URL = "/cache/"
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "static"
