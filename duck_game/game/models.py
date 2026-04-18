@@ -99,6 +99,14 @@ class GameManager(models.Manager):
     def visit(self):
         return self.for_play().filter(is_public=True)
 
+    def current_user_in(self, user):
+        game_ids = Player.objects.filter(user=user).values_list("game__id", flat=True)
+        return (
+            self.filter(is_started=True, is_ended=False)
+            .only("name")
+            .filter(pk__in=game_ids)
+        )
+
 
 class Game(models.Model):
     objects = GameManager()

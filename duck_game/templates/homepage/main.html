@@ -52,7 +52,6 @@
                 </table>
             {% endif %}
         </div>
-
         <div class="col-xl-4 col-lg-4 col-md-12">
             <h2>Частные — набор</h2>
             {% if not private_lobby %}
@@ -121,6 +120,28 @@
             </table>
         </div>
     </div>
+
+    {% if not user_current_in %}
+        <p class="text-muted">Вы не участвуете в играх</p>
+    {% else %}
+    <div class="col-xl-4 col-lg-4 col-md-12">
+        <h2>ВАШИ ТЕКУЩИЕ</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for game in user_current_in %}
+                    <tr>
+                        <td><a href="{% url 'game:play' game_id=game.id %}">{{ game.name }}</a></td>
+                    <tr>
+                {% endfor %}
+                </tbody>
+            </table>
+    </div>
+    {% endif %}
 
     <br>
     <a href="{% url 'game:create' %}" class="btn btn-success">

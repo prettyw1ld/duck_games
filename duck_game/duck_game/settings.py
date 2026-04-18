@@ -108,7 +108,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LOGIN_REDIRECT_URL = "/users/profile"
-
+LOGIN_URL = "/users/login"
 
 LANGUAGE_CODE = "ru-ru"
 

@@ -494,11 +494,12 @@ def answer_details(request, question_id):
         pk=question_id,
     )
 
-    if not question.game.is_public:
-        return HttpResponseNotFound()
+    if question.game.creator != request.user:
+        if not question.game.is_public:
+            return HttpResponseNotFound()
 
-    if question.status == game.models.QuestionStatus.NOT_ANSWERED:
-        return redirect("game:visit", game_id=question.game.id)
+        if question.status == game.models.QuestionStatus.NOT_ANSWERED:
+            return redirect("game:visit", game_id=question.game.id)
 
     answer = question.answers.first()
 
