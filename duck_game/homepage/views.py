@@ -10,7 +10,10 @@ def main(request):
     started = game.models.Game.objects.started()[:7]
     public_lobby = game.models.Game.objects.public_lobby()[:7]
     private_lobby = game.models.Game.objects.private_lobby()[:7]
-    user_current = game.models.Game.objects.current_user_in(request.user)
+    if request.user.is_authenticated:
+        user_current = game.models.Game.objects.current_user_in(request.user)
+    else:
+        user_current = None
 
     most_rich = user.models.Profile.objects.most_rich()[:7]
     best_players = user.models.Profile.objects.best()[:7]
