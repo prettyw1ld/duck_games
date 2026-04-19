@@ -1,6 +1,5 @@
 from django.shortcuts import render
 
-
 import game.models
 import user.models
 

@@ -4,6 +4,7 @@ from django.http import JsonResponse
 from django.http.response import HttpResponseNotFound
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from shop.models import UserItem
 
 import game.events
 import game.forms
@@ -511,3 +512,17 @@ def answer_details(request, question_id):
     }
 
     return render(request, template, context)
+
+
+def use_item(request, user_item_id):
+    user_item = get_object_or_404(
+        UserItem,
+        pk=user_item_id,
+        user=request.user,
+        is_used=False,
+    )
+
+    # логика эффекта предмета
+
+    user_item.is_used = True
+    user_item.save(update_fields=["is_used"])

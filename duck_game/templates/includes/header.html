@@ -6,7 +6,7 @@
             <ul class="nav d-flex justify-content-start">
                 <li><a class="nav-link px-2 link-light" href="{% url 'homepage:main' %}">Главная</a></li>
                 <li><a class="nav-link px-2 link-light" href="{% url 'game:create' %}">Создать игру</a></li>
-                <li><a class="nav-link px-2 link-light" href="{% url 'users:profile' %}">Предметы</a></li>
+                <li><a class="nav-link px-2 link-light" href="{% url 'shop:shop' %}">Магазин</a></li>
             </ul>
             <ul class="nav d-flex justify-content-end ms-auto">
                 {% if request.user.is_authenticated %}

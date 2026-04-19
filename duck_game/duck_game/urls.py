@@ -12,6 +12,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include(homepage.urls)),
     path("game/", include(game.urls)),
+    path("shop/", include("shop.urls")),
 ]
 
 if settings.DEBUG:
