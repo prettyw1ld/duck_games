@@ -192,9 +192,11 @@ def answer(request, questions_id: int):
             )
         else:
             question_obj.status = game.models.QuestionStatus.WRONG
+            player.result -= question_obj.reward
             messages.info(
                 request,
-                "Ответ <span style='color:red;'>неверный!</span>",
+                "Ответ <span style='color:red;'>неверный!</span>"
+                f"<span style='color:gold;'>-{question_obj.reward}</span>",
             )
 
         player.question_expires_at = None
