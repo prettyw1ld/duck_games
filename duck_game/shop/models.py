@@ -12,6 +12,7 @@ class Item(models.Model):
     name = models.CharField("название")
     price = models.IntegerField("цена", default=0)
     description = models.CharField("описание", blank=True)
+    effect = models.CharField("эффект", blank=True)
 
     class Meta:
         verbose_name = "предмет"

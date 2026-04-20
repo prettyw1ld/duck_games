@@ -4,10 +4,35 @@
 {% block title %}ВОПРОС{% endblock %}
 
 {% block content %}
-    <form method="POST" class="text-center">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message|safe }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="{% url 'game:answer' question.id %}" class="text-center" id="answerForm">
         {% csrf_token %}
         <h2>{{ question.question }}</h2>
         {% include 'includes/form.html' %}
         <button type="submit" class="btn btn-primary">Ответить</button>
     </form>
+
+    <hr class="my-4">
+
+    <h3 class="text-center mb-3">Ваши предметы</h3>
+    {% if items %}
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for item in items %}
+                <div class="col" style="margin-bottom: 50px" id="item-{{ item.id }}">
+                    {% include "includes/item_card_in_answer.html" with item=item %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-center text-muted">Нет доступных предметов</p>
+    {% endif %}
+    <script src="{% static 'js/answer_forms.js' %}"></script>
 {% endblock %}

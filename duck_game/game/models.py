@@ -164,6 +164,8 @@ class PlayerManager(models.Manager):
     def check_current(self, user, game):
         query = self.only(
             "question_expires_at",
+            "has_shield",
+            "result",
         )
         return get_object_or_404(
             query,
@@ -224,6 +226,7 @@ class Player(models.Model):
         null=True,
         blank=True,
     )
+    has_shield = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "игрок"

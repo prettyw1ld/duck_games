@@ -55,7 +55,7 @@ def skip_move(player):
     question.status = game.models.QuestionStatus.WRONG
     question.save()
     player.question_expires_at = None
-    player.save()
+    player.save(update_fields=["question_expires_at"])
     players_count = game.models.Player.objects.filter(game=player.game).count()
     player.game.move = (player.game.move % players_count) + 1
     check_game_ended(player.game)
@@ -71,6 +71,9 @@ def play(request, game_id: int):
     template = "game/player.html"
 
     cur_game = get_object_or_404(game.models.Game.objects.for_play(), pk=game_id)
+
+    if cur_game.creator_id == request.user.pk:
+        return redirect("game:visit", game_id=cur_game.id)
 
     player = game.models.Player.objects.check_current(request.user, cur_game)
 
@@ -142,9 +145,11 @@ def answer(request, questions_id: int):
             cur_game,
             request.user,
         )
+        player.refresh_from_db()
     except game.models.Player.DoesNotExist:
         return redirect("game:play", game_id=cur_game.id)
 
+    items = UserItem.objects.filter(user=request.user, is_used=False)
     now = timezone.now()
     if cur_game.start_time > now:
         return redirect("game:waiting", game_ida=cur_game.id)
@@ -169,7 +174,7 @@ def answer(request, questions_id: int):
         question_obj.status = game.models.QuestionStatus.WAITING
         player.question_expires_at = timezone.now() + timezone.timedelta(minutes=1)
         question_obj.save()
-        player.save()
+        player.save(update_fields=["question_expires_at"])
         game.events.question_status(question_obj)
     else:
         return redirect("game:play", game_id=cur_game.id)
@@ -193,15 +198,23 @@ def answer(request, questions_id: int):
             )
         else:
             question_obj.status = game.models.QuestionStatus.WRONG
-            player.result -= question_obj.reward
-            messages.info(
-                request,
-                "Ответ <span style='color:red;'>неверный!</span>"
-                f"<span style='color:gold;'>-{question_obj.reward}</span>",
-            )
+            if player.has_shield:
+                player.has_shield = False
+                messages.info(
+                    request,
+                    "Ответ <span style='color:red;'>неверный!</span> "
+                    "<span style='color:green;'>Но щит спас вас!</span>",
+                )
+            else:
+                player.result -= question_obj.reward
+                messages.info(
+                    request,
+                    "Ответ <span style='color:red;'>неверный!</span>"
+                    f"<span style='color:gold;'>-{question_obj.reward}</span>",
+                )
 
         player.question_expires_at = None
-        player.save()
+        player.save(update_fields=["result", "has_shield", "question_expires_at"])
         question_obj.save()
 
         players_count = game.models.Player.objects.filter(game=cur_game).count()
@@ -224,6 +237,7 @@ def answer(request, questions_id: int):
         "question": question_obj,
         "game": cur_game,
         "current_player": player,
+        "items": items,
     }
     return render(request, template, context)
 
@@ -377,9 +391,6 @@ def visit(request, game_id: int):
     players = cur_game.players.all()
     questions = cur_game.questions.all()
 
-    if not cur_game.is_started:
-        return redirect("game:waiting", game_id=game_id)
-
     current_player = players.filter(priority=cur_game.move).first()
 
     context = {
@@ -514,15 +525,35 @@ def answer_details(request, question_id):
     return render(request, template, context)
 
 
-def use_item(request, user_item_id):
+def use_item(request, item_id, game_id, question_id):
     user_item = get_object_or_404(
         UserItem,
-        pk=user_item_id,
+        pk=item_id,
         user=request.user,
         is_used=False,
     )
 
-    # логика эффекта предмета
+    if user_item.item.effect == "shield":
+        cur_game = get_object_or_404(
+            game.models.Game,
+            pk=game_id,
+            is_started=True,
+            is_ended=False,
+        )
+        player = get_object_or_404(game.models.Player, user=request.user, game=cur_game)
+
+        if game.models.Player.objects.current_move(cur_game) != player:
+            messages.error(request, "Сейчас не ваш ход!")
+            return redirect("game:answer", questions_id=question_id)
+
+        if player.has_shield:
+            messages.warning(request, "Щит уже активирован!")
+            return redirect("game:answer", questions_id=question_id)
+
+        player.has_shield = True
+        player.save(update_fields=["has_shield"])
+        messages.success(request, "Щит активирован!")
 
     user_item.is_used = True
     user_item.save(update_fields=["is_used"])
+    return redirect("game:answer", questions_id=question_id)

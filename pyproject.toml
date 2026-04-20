@@ -1,2 +1,6 @@
 [tool.black]
 line-length = 88
+
+[tool.isort]
+known_first_party = ["game", "user", "shop", "homepage", "duck_game"]
+profile = "black"

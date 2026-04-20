@@ -26,4 +26,10 @@ urlpatterns = [
     path("leave/<int:game_id>/", game.views.leave_lobby, name="leave"),
     path("create/", game.views.create_game, name="create"),
     path("pack/<int:pack_id>/", game.views.pack_data, name="pack_data"),
+    path("use_item/<int:item_id>/", game.views.use_item, name="use_item"),
+    path(
+        "use_item/<int:item_id>/<int:game_id>/<int:question_id>/",
+        game.views.use_item,
+        name="use_item_in_game",
+    ),
 ]

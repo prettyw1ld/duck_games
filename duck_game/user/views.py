@@ -1,7 +1,7 @@
 from django.shortcuts import redirect, render, reverse
+import shop.models
 
 import user.forms
-import user.models
 
 
 def signup(request):
@@ -41,3 +41,9 @@ def profile(request):
             "profile_form": profile_form,
         },
     )
+
+
+def inventory(request):
+    template = "users/inventory.html"
+    items = shop.models.UserItem.objects.filter(user=request.user, is_used=False)
+    return render(request, template, {"items": items})
