@@ -227,6 +227,7 @@ class Player(models.Model):
         blank=True,
     )
     has_shield = models.BooleanField(default=False)
+    has_double = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "игрок"

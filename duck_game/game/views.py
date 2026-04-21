@@ -190,12 +190,16 @@ def answer(request, questions_id: int):
 
         if answer_text == question_obj.right_answer.lower():
             question_obj.status = game.models.QuestionStatus.OK
-            player.result += question_obj.reward
+            if player.has_double:
+                player.has_double = False
+                question_obj.reward *= 2
+
             messages.info(
                 request,
                 "Ответ <span style='color:lime;'>верный!</span>"
                 f"<span style='color:gold;'>+{question_obj.reward}</span>",
             )
+            player.result += question_obj.reward
         else:
             question_obj.status = game.models.QuestionStatus.WRONG
             if player.has_shield:
@@ -214,7 +218,9 @@ def answer(request, questions_id: int):
                 )
 
         player.question_expires_at = None
-        player.save(update_fields=["result", "has_shield", "question_expires_at"])
+        player.save(
+            update_fields=["result", "has_shield", "has_double", "question_expires_at"],
+        )
         question_obj.save()
 
         players_count = game.models.Player.objects.filter(game=cur_game).count()
@@ -542,10 +548,6 @@ def use_item(request, item_id, game_id, question_id):
         )
         player = get_object_or_404(game.models.Player, user=request.user, game=cur_game)
 
-        if game.models.Player.objects.current_move(cur_game) != player:
-            messages.error(request, "Сейчас не ваш ход!")
-            return redirect("game:answer", questions_id=question_id)
-
         if player.has_shield:
             messages.warning(request, "Щит уже активирован!")
             return redirect("game:answer", questions_id=question_id)
@@ -553,6 +555,23 @@ def use_item(request, item_id, game_id, question_id):
         player.has_shield = True
         player.save(update_fields=["has_shield"])
         messages.success(request, "Щит активирован!")
+
+    if user_item.item.effect == "double":
+        cur_game = get_object_or_404(
+            game.models.Game,
+            pk=game_id,
+            is_started=True,
+            is_ended=False,
+        )
+        player = get_object_or_404(game.models.Player, user=request.user, game=cur_game)
+
+        if player.has_double:
+            messages.warning(request, "Удвоение уже активировано!")
+            return redirect("game:answer", questions_id=question_id)
+
+        player.has_double = True
+        player.save(update_fields=["has_double"])
+        messages.success(request, "Удвоение активировано!")
 
     user_item.is_used = True
     user_item.save(update_fields=["is_used"])

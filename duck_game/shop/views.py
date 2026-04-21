@@ -18,7 +18,12 @@ def buy_item(request, item_id):
     item = get_object_or_404(Item, pk=item_id)
     profile = request.user.profile
 
-    user_items_count = UserItem.objects.filter(user=request.user, is_used=False).count()
+    user_items_count = (
+        UserItem.objects.filter(user=request.user, is_used=False)
+        .select_related("item")
+        .filter(item__effect=item.effect)
+        .count()
+    )
     if user_items_count == 1:
         messages.error(
             request,
