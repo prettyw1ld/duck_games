@@ -193,12 +193,38 @@ def answer(request, questions_id: int):
             if player.has_double:
                 player.has_double = False
                 question_obj.reward *= 2
+                messages.info(
+                    request,
+                    "Ответ <span style='color:lime;'>верный!</span>"
+                    f"<span style='color:gold;'>+{question_obj.reward}</span>",
+                )
 
-            messages.info(
-                request,
-                "Ответ <span style='color:lime;'>верный!</span>"
-                f"<span style='color:gold;'>+{question_obj.reward}</span>",
-            )
+            if player.has_execution:
+                if (
+                    player.priority
+                    == game.models.Player.objects.filter(game=cur_game).count()
+                ):
+                    player_executed = get_object_or_404(
+                        game.models.Player,
+                        priority=1,
+                        game=cur_game,
+                    )
+                else:
+                    player_executed = get_object_or_404(
+                        game.models.Player,
+                        priority=player.priority + 1,
+                        game=cur_game,
+                    )
+
+                player.has_execution = False
+                messages.info(
+                    request,
+                    "Ответ <span style='color:lime;'>верный!</span>"
+                    f"<span style='color:gold;'>+{question_obj.reward}</span>"
+                    f"<span style='color:gold;'> ну не повезло же </span>"
+                    f"<span style='color:gold;'>{player_executed.user.username}</span>",
+                )
+
             player.result += question_obj.reward
         else:
             question_obj.status = game.models.QuestionStatus.WRONG
@@ -219,7 +245,13 @@ def answer(request, questions_id: int):
 
         player.question_expires_at = None
         player.save(
-            update_fields=["result", "has_shield", "has_double", "question_expires_at"],
+            update_fields=[
+                "result",
+                "has_shield",
+                "has_double",
+                "has_execution",
+                "question_expires_at",
+            ],
         )
         question_obj.save()
 
@@ -572,6 +604,37 @@ def use_item(request, item_id, game_id, question_id):
         player.has_double = True
         player.save(update_fields=["has_double"])
         messages.success(request, "Удвоение активировано!")
+
+    if user_item.item.effect == "execute":
+        cur_game = get_object_or_404(
+            game.models.Game,
+            pk=game_id,
+            is_started=True,
+            is_ended=False,
+        )
+        player_executer = get_object_or_404(
+            game.models.Player,
+            user=request.user,
+            game=cur_game,
+        )
+        players_count = game.models.Player.objects.filter(game=cur_game).count()
+        if player_executer.priority == players_count:
+            player_executed = get_object_or_404(
+                game.models.Player,
+                priority=1,
+                game=cur_game,
+            )
+        else:
+            player_executed = get_object_or_404(
+                game.models.Player,
+                priority=player_executer.priority + 1,
+                game=cur_game,
+            )
+
+        player_executed.result -= 100
+        player_executed.save(update_fields=["result"])
+        player_executer.has_execution = True
+        player_executer.save(update_fields=["has_execution"])
 
     user_item.is_used = True
     user_item.save(update_fields=["is_used"])

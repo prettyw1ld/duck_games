@@ -40,12 +40,17 @@ class UserChangeForm(BootrapFormMixin, UserChangeForm):
 
 
 class UpdateProfileForm(BootrapFormMixin, django.forms.ModelForm):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     class Meta:
         model = user.models.Profile
         fields = (user.models.Profile.image.field.name,)
         help_texts = {
             user.models.Profile.image.field.name: "Загрузите аватарку",
+        }
+        widgets = {
+            user.models.Profile.image.field.name: django.forms.FileInput(
+                attrs={
+                    "class": "form-control-file",
+                    "accept": "image/*",
+                },
+            ),
         }

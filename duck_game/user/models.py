@@ -38,6 +38,7 @@ class Profile(models.Model):
     )
 
     image = models.ImageField(
+        "аватарка",
         upload_to=image_path,
         blank=True,
         null=True,
