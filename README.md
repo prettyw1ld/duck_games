@@ -58,19 +58,19 @@ DJANGO_ALLOWED_HOSTS="127.0.0.1"
 
 ```bash
 cd duck_game
-python manage.py migrate
+python3 manage.py migrate
 ```
 
 ### 6. Создать суперпользователя
 
 ```bash
-python manage.py createsuperuser
+python3 manage.py createsuperuser
 ```
 
 ### 7. Запустить сервер
 
 ```bash
-python manage.py runserver
+python3 manage.py runserver
 ```
 
 Сервер запустится на `http://127.0.0.1:8000/`.

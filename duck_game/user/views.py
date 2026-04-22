@@ -2,6 +2,7 @@ from django.shortcuts import redirect, render, reverse
 import shop.models
 
 import user.forms
+import user.models
 
 
 def signup(request):
@@ -23,6 +24,7 @@ def signup(request):
 def profile(request):
     template = "users/profile.html"
     user_form = user.forms.UserChangeForm(request.POST or None, instance=request.user)
+    profile, _ = user.models.Profile.objects.get_or_create(user=request.user)
     profile_form = user.forms.UpdateProfileForm(
         request.POST or None,
         request.FILES or None,
