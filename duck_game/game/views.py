@@ -31,6 +31,8 @@ def end_game(cur_game):
         if p.result < mean:
             p.user.profile.raiting -= 17
         else:
+            if total_result == 0:
+                total_result = 1
             p.user.profile.raiting += 100 * p.result // total_result
 
         p.user.profile.balance += 1000 * p.result // total_result
@@ -564,48 +566,33 @@ def answer_details(request, question_id):
 
 
 def use_item(request, item_id, game_id, question_id):
-    user_item = get_object_or_404(
-        UserItem,
-        pk=item_id,
-        user=request.user,
-        is_used=False,
-    )
+    user_item = get_object_or_404(UserItem, pk=item_id, user=request.user, is_used=False)
+    message = ""
 
     if user_item.item.effect == "shield":
-        cur_game = get_object_or_404(
-            game.models.Game,
-            pk=game_id,
-            is_started=True,
-            is_ended=False,
-        )
+        cur_game = get_object_or_404(game.models.Game, pk=game_id, is_started=True, is_ended=False)
         player = get_object_or_404(game.models.Player, user=request.user, game=cur_game)
 
         if player.has_shield:
-            messages.warning(request, "Щит уже активирован!")
-            return redirect("game:answer", questions_id=question_id)
+            return JsonResponse({"success": False, "error": "Щит уже активирован!"})
 
         player.has_shield = True
         player.save(update_fields=["has_shield"])
-        messages.success(request, "Щит активирован!")
+        message = "Щит активирован!"
 
-    if user_item.item.effect == "double":
-        cur_game = get_object_or_404(
-            game.models.Game,
-            pk=game_id,
-            is_started=True,
-            is_ended=False,
-        )
+    elif user_item.item.effect == "double":
+        cur_game = get_object_or_404(game.models.Game, pk=game_id, is_started=True, is_ended=False)
         player = get_object_or_404(game.models.Player, user=request.user, game=cur_game)
 
         if player.has_double:
-            messages.warning(request, "Удвоение уже активировано!")
-            return redirect("game:answer", questions_id=question_id)
+            return JsonResponse({"success": False, "error": "Удвоение уже активировано!"})
 
         player.has_double = True
         player.save(update_fields=["has_double"])
-        messages.success(request, "Удвоение активировано!")
+        message = "Удвоение активировано!"
 
-    if user_item.item.effect == "execute":
+    elif user_item.item.effect == "execute":
+        question = get_object_or_404(game.models.Question, pk=question_id)
         cur_game = get_object_or_404(
             game.models.Game,
             pk=game_id,
@@ -631,11 +618,12 @@ def use_item(request, item_id, game_id, question_id):
                 game=cur_game,
             )
 
-        player_executed.result -= 100
+        player_executed.result -= question.reward
         player_executed.save(update_fields=["result"])
         player_executer.has_execution = True
-        player_executer.save(update_fields=["has_execution"])
+        player_executer.save(update_fields=["has_execution"]) 
+        message = "Казнь активирована!"
 
     user_item.is_used = True
     user_item.save(update_fields=["is_used"])
-    return redirect("game:answer", questions_id=question_id)
+    return JsonResponse({"success": True, "message": message})
