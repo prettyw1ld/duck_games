@@ -117,6 +117,12 @@ def play(request, game_id: int):
         for i in range(max_q)
     ]
 
+    ring_item = UserItem.objects.filter(
+        user=request.user,
+        is_used=False,
+        item__effect="ring",
+    ).first()
+
     context = {
         "questions": questions,
         "categories_list": categories_list,
@@ -129,6 +135,7 @@ def play(request, game_id: int):
         ),
         "current_player": current_player,
         "game": cur_game,
+        "ring_item": ring_item,
     }
     return render(request, template, context)
 
@@ -561,6 +568,46 @@ def answer_details(request, question_id):
     }
 
     return render(request, template, context)
+
+
+@login_required
+def peek_question(request, item_id, game_id, question_id):
+    if request.method != "POST":
+        return redirect("game:play", game_id=game_id)
+
+    user_item = get_object_or_404(
+        UserItem,
+        pk=item_id,
+        user=request.user,
+        is_used=False,
+    )
+
+    if user_item.item.effect != "ring":
+        return redirect("game:play", game_id=game_id)
+
+    cur_game = get_object_or_404(
+        game.models.Game,
+        pk=game_id,
+        is_started=True,
+        is_ended=False,
+    )
+
+    get_object_or_404(game.models.Player, user=request.user, game=cur_game)
+
+    question = get_object_or_404(
+        game.models.Question,
+        pk=question_id,
+        game=cur_game,
+        status=game.models.QuestionStatus.NOT_ANSWERED,
+    )
+
+    user_item.is_used = True
+    user_item.save(update_fields=["is_used"])
+
+    return render(request, "game/peek_question.html", {
+        "question": question,
+        "game": cur_game,
+    })
 
 
 def use_item(request, item_id, game_id, question_id):
