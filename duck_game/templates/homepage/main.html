@@ -6,7 +6,7 @@
     <div class="row g-4">
         <div class="col-xl-4 col-lg-4 col-md-12 mb-4">
             <h2>Идут прямо сейчас</h2>
-            {% if not started %}
+            {% if not started.object_list %}
                 <p class="text-muted">Нет активных игр</p>
             {% else %}
                 <div class="list-group">
@@ -20,12 +20,24 @@
                         </a>
                     {% endfor %}
                 </div>
+
+                <nav aria-label="started pagination" class="mt-2">
+                    <ul class="pagination pagination-sm">
+                        {% if started.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?started_page={{ started.previous_page_number }}">&laquo; Назад</a></li>
+                        {% endif %}
+                        <li class="page-item disabled"><span class="page-link">Стр {{ started.number }} / {{ started.paginator.num_pages }}</span></li>
+                        {% if started.has_next %}
+                            <li class="page-item"><a class="page-link" href="?started_page={{ started.next_page_number }}">Вперед &raquo;</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
             {% endif %}
         </div>
 
         <div class="col-xl-4 col-lg-4 col-md-12 mb-4">
             <h2>Публичные — набор</h2>
-            {% if not public_lobby %}
+            {% if not public_lobby.object_list %}
                 <p class="text-muted">Нет активных игр</p>
             {% else %}
                 <div class="list-group">
@@ -40,11 +52,23 @@
                         </a>
                     {% endfor %}
                 </div>
+
+                <nav aria-label="public pagination" class="mt-2">
+                    <ul class="pagination pagination-sm">
+                        {% if public_lobby.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?public_page={{ public_lobby.previous_page_number }}">&laquo; Назад</a></li>
+                        {% endif %}
+                        <li class="page-item disabled"><span class="page-link">Стр {{ public_lobby.number }} / {{ public_lobby.paginator.num_pages }}</span></li>
+                        {% if public_lobby.has_next %}
+                            <li class="page-item"><a class="page-link" href="?public_page={{ public_lobby.next_page_number }}">Вперед &raquo;</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
             {% endif %}
         </div>
         <div class="col-xl-4 col-lg-4 col-md-12 mb-4">
             <h2>Частные — набор</h2>
-            {% if not private_lobby %}
+            {% if not private_lobby.object_list %}
                 <p class="text-muted">Нет приватных игр</p>
             {% else %}
                 <div class="list-group">
@@ -59,6 +83,18 @@
                         </a>
                     {% endfor %}
                 </div>
+
+                <nav aria-label="private pagination" class="mt-2">
+                    <ul class="pagination pagination-sm">
+                        {% if private_lobby.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?private_page={{ private_lobby.previous_page_number }}">&laquo; Назад</a></li>
+                        {% endif %}
+                        <li class="page-item disabled"><span class="page-link">Стр {{ private_lobby.number }} / {{ private_lobby.paginator.num_pages }}</span></li>
+                        {% if private_lobby.has_next %}
+                            <li class="page-item"><a class="page-link" href="?private_page={{ private_lobby.next_page_number }}">Вперед &raquo;</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
             {% endif %}
         </div>
 
