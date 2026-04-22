@@ -12,9 +12,11 @@
         <div class="card-body">
             <h5 class="card-title" style="font-size: 14px; color: #fff;">{{ item.item.name }}</h5>
             <p class="card-text" style="font-size: 12px; color: #ccc;">{{ item.item.description|truncatewords:10 }}</p>
+            {% if item.item.effect != "ring" %}
             <button type="submit" class="use-item-btn btn btn-success btn-sm w-100">
                 Применить
             </button>
+            {% endif %}
         </div>
     </div>
 </form>
