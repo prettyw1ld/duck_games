@@ -4,10 +4,13 @@
 
 {% block content %}
     <div class="text-center my-5">
-        <h2 class="mb-1" style="color: #0dcaf0;">👁 Кольцо видимости</h2>
+        <h2 class="mb-1" style="color: #0dcaf0">👁 Кольцо видимости</h2>
         <p class="text-muted mb-4">Вопрос подсмотрен. Кольцо использовано.</p>
 
-        <div class="card mx-auto" style="max-width: 600px; background: #1a1a2e; border: 2px solid #0dcaf0; border-radius: 12px;">
+        <div
+            class="card mx-auto"
+            style="max-width: 600px; background: #1a1a2e; border: 2px solid #0dcaf0; border-radius: 12px"
+        >
             <div class="card-body p-4">
                 <h4 class="card-title mb-3">{{ question.catrgory.name }} — {{ question.reward }} очков</h4>
                 <hr>

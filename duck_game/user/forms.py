@@ -7,14 +7,7 @@ import django.forms
 import user.models
 
 
-class BootrapFormMixin:
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            field.widget.attrs["class"] = "form-control"
-
-
-class SignupForm(BootrapFormMixin, UserCreationForm):
+class SignupForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         verbose_name = "регистрация"
         model = user.models.User
@@ -28,7 +21,7 @@ class SignupForm(BootrapFormMixin, UserCreationForm):
         }
 
 
-class UserChangeForm(BootrapFormMixin, UserChangeForm):
+class UserChangeForm(UserChangeForm):
     class Meta(UserChangeForm.Meta):
         model = user.models.User
         fields = (user.models.User.username.field.name,)
@@ -36,10 +29,9 @@ class UserChangeForm(BootrapFormMixin, UserChangeForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         del self.fields[user.models.User.password.field.name]
-        # я потом сделаю нормальную форму для изменения пароля
 
 
-class UpdateProfileForm(BootrapFormMixin, django.forms.ModelForm):
+class UpdateProfileForm(django.forms.ModelForm):
     class Meta:
         model = user.models.Profile
         fields = (user.models.Profile.image.field.name,)
@@ -54,3 +46,8 @@ class UpdateProfileForm(BootrapFormMixin, django.forms.ModelForm):
                 },
             ),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"

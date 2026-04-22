@@ -2,9 +2,19 @@
 
 <div class="card h-100">
     {% if item.item.image %}
-        <img src="{{ item.item.image.url }}" class="card-img-top" alt="{{ item.item.name }}" style="height: 200px; object-fit: contain; background: #f8f9fa; padding: 10px;">
+        <img
+            src="{{ item.item.image.url }}"
+            class="card-img-top"
+            alt="{{ item.item.name }}"
+            style="height: 200px; object-fit: contain; background: #f8f9fa; padding: 10px"
+        >
     {% else %}
-        <img src="{% static 'img/no_photo.jpg' %}" class="card-img-top" alt="Нет фото" style="height: 200px; object-fit: contain; background: #f8f9fa; padding: 10px;">
+        <img
+            src="{% static 'img/no_photo.jpg' %}"
+            class="card-img-top"
+            alt="Нет фото"
+            style="height: 200px; object-fit: contain; background: #f8f9fa; padding: 10px"
+        >
     {% endif %}
 
     <div class="card-body d-flex flex-column">
