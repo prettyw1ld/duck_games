@@ -1,4 +1,5 @@
 from django.db import models
+from django.shortcuts import get_object_or_404
 
 import user.models
 
@@ -127,6 +128,9 @@ class Game(models.Model):
         verbose_name = "игра"
         verbose_name_plural = "игры"
 
+    def __str__(self):
+        return self.name
+
 
 class QuestionCategory(models.Model):
     game = models.ForeignKey(
@@ -139,6 +143,9 @@ class QuestionCategory(models.Model):
     class Meta:
         verbose_name = "категория вопросов"
         verbose_name_plural = "категории вопросов"
+
+    def __str__(self):
+        return self.name
 
 
 class PlayerManager(models.Manager):
@@ -166,7 +173,7 @@ class PlayerManager(models.Manager):
             "has_shield",
             "result",
         )
-        return self.filter(
+        return get_object_or_404(
             query,
             user=user,
             game=game,
@@ -233,6 +240,9 @@ class Player(models.Model):
         verbose_name = "игрок"
         verbose_name_plural = "игроки"
 
+    def __str__(self):
+        return f"{self.user} в {self.game}"
+
 
 class QuestionStatus(models.IntegerChoices):
     NOT_ANSWERED = 0, "Не отвечен"
@@ -290,6 +300,9 @@ class Question(models.Model):
         verbose_name = "вопрос"
         verbose_name_plural = "вопросы"
 
+    def __str__(self):
+        return self.question[:50]
+
 
 class AnswerManager(models.Manager):
     def for_end(self):
@@ -324,16 +337,19 @@ class Answer(models.Model):
         verbose_name = "ответ"
         verbose_name_plural = "ответы"
 
+    def __str__(self):
+        return self.answer
+
 
 class Pack(models.Model):
     name = models.CharField("название")
 
-    def __str__(self):
-        return self.name
-
     class Meta:
         verbose_name = "пак"
         verbose_name_plural = "паки"
+
+    def __str__(self):
+        return self.name
 
 
 class PackCategory(models.Model):
@@ -345,12 +361,12 @@ class PackCategory(models.Model):
     )
     name = models.CharField("название")
 
-    def __str__(self):
-        return self.name
-
     class Meta:
         verbose_name = "категория пака"
         verbose_name_plural = "категории пака"
+
+    def __str__(self):
+        return f"Категория: `{self.name}`, пака: `{self.pack.name}`"
 
 
 class PackQuestion(models.Model):

@@ -79,6 +79,6 @@ urlpatterns = [
         user.views.signup,
         name="signup",
     ),
-    path("profile/", user.views.profile, name="profile"),
+    path("profile", user.views.profile, name="profile"),
     path("inventory/", user.views.inventory, name="inventory"),
 ]
