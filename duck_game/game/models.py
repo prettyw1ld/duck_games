@@ -1,5 +1,4 @@
 from django.db import models
-from django.shortcuts import get_object_or_404
 
 import user.models
 
@@ -167,7 +166,7 @@ class PlayerManager(models.Manager):
             "has_shield",
             "result",
         )
-        return get_object_or_404(
+        return self.filter(
             query,
             user=user,
             game=game,

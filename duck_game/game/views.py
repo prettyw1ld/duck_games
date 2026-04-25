@@ -617,6 +617,7 @@ def peek_question(request, item_id, game_id, question_id):
     )
 
 
+@login_required
 def use_item(request, item_id, game_id, question_id):
     user_item = get_object_or_404(
         UserItem,
