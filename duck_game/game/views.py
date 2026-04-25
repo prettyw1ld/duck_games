@@ -17,7 +17,7 @@ def end_game(cur_game):
 
     players = cur_game.players.select_related("user", "user__profile").only(
         "result",
-        "user__profile__raiting",
+        "user__profile__rating",
     )
 
     total_result = 0
@@ -29,12 +29,12 @@ def end_game(cur_game):
 
     for p in players:
         if p.result < mean:
-            p.user.profile.raiting -= 17
+            p.user.profile.rating -= 17
         else:
             if total_result == 0:
                 total_result = 1
 
-            p.user.profile.raiting += 100 * p.result // total_result
+            p.user.profile.rating += 100 * p.result // total_result
 
         p.user.profile.balance += 1000 * p.result // total_result
         p.user.profile.save()
@@ -103,7 +103,7 @@ def play(request, game_id: int):
 
     categories = {}
     for q in questions:
-        cat = q.catrgory
+        cat = q.category
         if cat.pk not in categories:
             categories[cat.pk] = {"name": cat.name, "questions": []}
 
@@ -162,7 +162,7 @@ def answer(request, questions_id: int):
     items = UserItem.objects.filter(user=request.user, is_used=False)
     now = timezone.now()
     if cur_game.start_time > now:
-        return redirect("game:waiting", game_ida=cur_game.id)
+        return redirect("game:waiting", game_id=cur_game.id)
 
     if player.question_expires_at and player.question_expires_at < now:
         skip_move(player)
@@ -513,7 +513,7 @@ def create_game(request):
 
             game.models.Question.objects.create(
                 game=new_game,
-                catrgory=categories[category_name],
+                category=categories[category_name],
                 question=question_text,
                 right_answer=right_answer.lower(),
                 reward=reward,

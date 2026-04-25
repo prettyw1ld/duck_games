@@ -247,7 +247,7 @@ class QuestionManger(models.Manager):
         return (
             self.only(
                 "id",
-                "catrgory__name",
+                "category__name",
                 "game_id",
                 "reward",
                 # "question",
@@ -255,11 +255,11 @@ class QuestionManger(models.Manager):
                 "status",
             )
             .order_by(
-                "catrgory",
+                "category",
                 "reward",
             )
             .select_related(
-                "catrgory",
+                "category",
             )
         )
 
@@ -272,7 +272,7 @@ class Question(models.Model):
         on_delete=models.CASCADE,
         related_name="questions",
     )
-    catrgory = models.ForeignKey(
+    category = models.ForeignKey(
         verbose_name="категория",
         to=QuestionCategory,
         on_delete=models.CASCADE,

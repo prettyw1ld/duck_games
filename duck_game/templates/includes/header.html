@@ -10,7 +10,7 @@
             </ul>
             <ul class="nav d-flex align-items-center justify-content-end ms-auto gap-2">
                 {% if request.user.is_authenticated %}
-                    <li class="nav-link px-2 small" style="color:{% if request.user.profile.raiting > 0 %}lime{% else %}red{% endif %}">{{request.user.profile.raiting}} ~R</li>
+                    <li class="nav-link px-2 small" style="color:{% if request.user.profile.rating > 0 %}lime{% else %}red{% endif %}">{{request.user.profile.rating}} ~R</li>
                     <li class="nav-link px-2 small" style="color:gold;"><strong>{{request.user.profile.balance}}</strong> ~N</li>
                     <li><a class="nav-link px-2 link-light" href="{% url 'users:inventory' %}">Инвентарь</a></li>
                     <li><a class="nav-link px-2 link-light" href="{% url 'users:profile' %}">{{request.user.username}}</a></li>
