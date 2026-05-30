@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "game.apps.GameConfig",
     "user.apps.UserConfig",
     "homepage.apps.HomepageConfig",
+    "shop.apps.ShopConfig",
 ]
 
 if DEBUG:

@@ -6,14 +6,14 @@
             <tbody>
                 <tr>
                 {% for q in questions %}
-                    {% ifchanged q.catrgory %}
+                    {% ifchanged q.category %}
                         </tr>
                         <tr>
                         <td>
-                            <p class="category-name">{{ q.catrgory.name }}</p>
+                            <p class="category-name">{{ q.category.name }}</p>
                         </td>
                     {% endifchanged %}
-                        <td>
+                        <td style="vertical-align: top;">
                             <a
                                 class="
                                     {% if q.status == 0 %}cell
@@ -25,6 +25,12 @@
                                 href="{% url 'game:answer' questions_id=q.id %}"
                                 id="cell{{ q.id }}"
                             >{{ q.reward }}</a>
+                            {% if ring_item and q.status == 0 %}
+                                <form method="post" action="{% url 'game:peek_question' ring_item.id game.id q.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-info btn-sm mt-1" style="width: 100px; font-size: 11px; padding: 2px 0;" title="Подсмотреть вопрос">👁 Подсмотреть</button>
+                                </form>
+                            {% endif %}
                         </td>
                 {% endfor %}
                 </tr>

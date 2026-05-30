@@ -18,9 +18,9 @@ class ProfileManager(models.Manager):
 
     def best(self):
         return (
-            self.only("raiting", "user__username")
+            self.only("rating", "user__username")
             .select_related("user")
-            .order_by("-raiting")
+            .order_by("-rating")
         )
 
 
@@ -38,12 +38,13 @@ class Profile(models.Model):
     )
 
     image = models.ImageField(
+        "аватарка",
         upload_to=image_path,
         blank=True,
         null=True,
     )
 
-    raiting = models.IntegerField(
+    rating = models.IntegerField(
         "рейтинг",
         default=0,
     )

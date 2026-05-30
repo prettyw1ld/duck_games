@@ -23,7 +23,7 @@
                     {% if answer.question.status == 3 %}
                         <span style="color: lime">+{{ answer.question.reward }}</span>
                     {% else %}
-                        <span style="color: red">-0</span>
+                        <span style="color: red">-{{ answer.question.reward }}</span>
                     {% endif %}
                 </p>
             {% endfor %}

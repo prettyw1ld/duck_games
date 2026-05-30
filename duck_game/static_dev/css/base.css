@@ -120,3 +120,104 @@
     border-radius: 8px;
     text-align: center;
 }
+
+.container > .d-flex {
+    gap: 0.75rem;
+}
+
+header h2 {
+    letter-spacing: 0.5px;
+}
+
+header .nav-link {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+}
+
+main .container {
+    padding-top: 0.5rem;
+    padding-bottom: 1.5rem;
+}
+
+.list-group .list-group-item {
+    background-color: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 0.6rem;
+    margin-bottom: 0.5rem;
+    padding: 0.75rem 1rem;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.list-group .list-group-item .text-muted {
+    opacity: 0.8;
+}
+
+.list-group .list-group-item:hover,
+.list-group .list-group-item:focus {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    background-color: rgba(255,255,255,0.04);
+    text-decoration: none;
+}
+
+.list-group .badge {
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+}
+
+header .nav-link:hover {
+    background: rgba(255,255,255,0.03);
+    border-radius: 6px;
+}
+
+form input[type="text"],
+form input[type="password"],
+form input[type="email"],
+form input[type="search"],
+form input[type="number"],
+form textarea,
+form select {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: inherit;
+    background-color: transparent;
+    background-clip: padding-box;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 0.375rem;
+    transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    box-shadow: none;
+}
+
+form textarea { min-height: 120px; }
+
+form input:focus, form textarea:focus, form select:focus {
+    outline: none;
+    border-color: rgba(100,150,255,0.6);
+    box-shadow: 0 0 0 0.15rem rgba(100,150,255,0.08);
+}
+
+form label { display:block; margin-bottom:0.25rem; font-weight:600; }
+
+.list-group { margin-bottom: 1rem; }
+
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+footer {
+    flex-shrink: 0;
+    width: 100%;
+}

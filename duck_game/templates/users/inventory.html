@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Инвентарь{% endblock %}
+
+{% block content %}
+    <h1 class="text-center">Инвентарь</h1>
+    <hr>
+
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+
+    {% if not items %}
+        <p class="text-center">Ваш инвентарь пуст</p>
+    {% endif %}
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for item in items %}
+            <div class="col">
+                {% include "includes/inventory_item_card.html" with item=item %}
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

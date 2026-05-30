@@ -1,0 +1,31 @@
+{% load static %}
+
+<div class="card h-100">
+    {% if item.image %}
+        <img
+            src="{{ item.get_image.url }}"
+            class="card-img-top"
+            alt="{{ item.name }}"
+            style="height: 200px; object-fit: contain; background: #f8f9fa; padding: 10px"
+        >
+    {% else %}
+        <img
+            src="{% static 'img/no_photo.jpg' %}"
+            class="card-img-top"
+            alt="Нет фото"
+            style="height: 200px; object-fit: contain; background: #f8f9fa; padding: 10px"
+        >
+    {% endif %}
+
+    <div class="card-body d-flex flex-column">
+        <h5 class="card-title">{{ item.name }}</h5>
+        <p class="card-text text-muted">{{ item.description|truncatewords:15 }}</p>
+        <p class="mt-auto fw-bold">
+            {{ item.price }} <span style="color: gold">~N</span>
+        </p>
+        <form method="post" action="{% url 'shop:buy_item' item.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary w-100">Купить</button>
+        </form>
+    </div>
+</div>

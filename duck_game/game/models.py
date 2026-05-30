@@ -128,6 +128,9 @@ class Game(models.Model):
         verbose_name = "игра"
         verbose_name_plural = "игры"
 
+    def __str__(self):
+        return self.name
+
 
 class QuestionCategory(models.Model):
     game = models.ForeignKey(
@@ -140,6 +143,9 @@ class QuestionCategory(models.Model):
     class Meta:
         verbose_name = "категория вопросов"
         verbose_name_plural = "категории вопросов"
+
+    def __str__(self):
+        return self.name
 
 
 class PlayerManager(models.Manager):
@@ -164,6 +170,8 @@ class PlayerManager(models.Manager):
     def check_current(self, user, game):
         query = self.only(
             "question_expires_at",
+            "has_shield",
+            "result",
         )
         return get_object_or_404(
             query,
@@ -224,10 +232,16 @@ class Player(models.Model):
         null=True,
         blank=True,
     )
+    has_shield = models.BooleanField(default=False)
+    has_double = models.BooleanField(default=False)
+    has_execution = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "игрок"
         verbose_name_plural = "игроки"
+
+    def __str__(self):
+        return f"{self.user} в {self.game}"
 
 
 class QuestionStatus(models.IntegerChoices):
@@ -242,7 +256,7 @@ class QuestionManger(models.Manager):
         return (
             self.only(
                 "id",
-                "catrgory__name",
+                "category__name",
                 "game_id",
                 "reward",
                 # "question",
@@ -250,11 +264,11 @@ class QuestionManger(models.Manager):
                 "status",
             )
             .order_by(
-                "catrgory",
+                "category",
                 "reward",
             )
             .select_related(
-                "catrgory",
+                "category",
             )
         )
 
@@ -267,7 +281,7 @@ class Question(models.Model):
         on_delete=models.CASCADE,
         related_name="questions",
     )
-    catrgory = models.ForeignKey(
+    category = models.ForeignKey(
         verbose_name="категория",
         to=QuestionCategory,
         on_delete=models.CASCADE,
@@ -285,6 +299,9 @@ class Question(models.Model):
     class Meta:
         verbose_name = "вопрос"
         verbose_name_plural = "вопросы"
+
+    def __str__(self):
+        return self.question[:50]
 
 
 class AnswerManager(models.Manager):
@@ -320,16 +337,19 @@ class Answer(models.Model):
         verbose_name = "ответ"
         verbose_name_plural = "ответы"
 
+    def __str__(self):
+        return self.answer
+
 
 class Pack(models.Model):
     name = models.CharField("название")
 
-    def __str__(self):
-        return self.name
-
     class Meta:
         verbose_name = "пак"
         verbose_name_plural = "паки"
+
+    def __str__(self):
+        return self.name
 
 
 class PackCategory(models.Model):
@@ -341,12 +361,12 @@ class PackCategory(models.Model):
     )
     name = models.CharField("название")
 
-    def __str__(self):
-        return self.name
-
     class Meta:
         verbose_name = "категория пака"
         verbose_name_plural = "категории пака"
+
+    def __str__(self):
+        return f"Категория: `{self.name}`, пака: `{self.pack.name}`"
 
 
 class PackQuestion(models.Model):

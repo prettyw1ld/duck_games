@@ -2,8 +2,9 @@
 
 import django.contrib.auth.models
 import django.db.models.deletion
-import user.models
 from django.db import migrations, models
+
+import user.models
 
 
 class Migration(migrations.Migration):

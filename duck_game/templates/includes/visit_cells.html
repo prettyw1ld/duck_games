@@ -6,11 +6,11 @@
             <tbody>
                 <tr>
                 {% for q in questions %}
-                    {% ifchanged q.catrgory %}
+                    {% ifchanged q.category %}
                         </tr>
                         <tr>
                         <td>
-                            <p class="category-name">{{ q.catrgory.name }}</p>
+                            <p class="category-name">{{ q.category.name }}</p>
                         </td>
                     {% endifchanged %}
                         <td>

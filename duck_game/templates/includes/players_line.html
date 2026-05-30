@@ -3,10 +3,9 @@
     {% for player in players %}
         <div class="player">
             {% if player.user.profile.image %}
-                <img src="/{{ player.user.profile.get_avatar }}" width=300 height=300>
+                <img src="/{{ player.user.profile.get_avatar }}" width="300" height="300">
             {% else %}
-            <img src="{% static 'img/default_avatar.jpg' %}" width=300 height=300>
-
+                <img src="{% static 'img/default_avatar.jpg' %}" width="300" height="300">
             {% endif %}
             <hr>
             <h2>{{ player.user.username }}</h2>

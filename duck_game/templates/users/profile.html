@@ -23,9 +23,4 @@
         <button type="submit" class="btn btn-primary">Изменить</button>
         {% include 'includes/messages.html' %}
     </form>
-    <hr>
-    <form method="post" action="{% url 'users:logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Выйти</button>
-    </form>
 {% endblock %}
